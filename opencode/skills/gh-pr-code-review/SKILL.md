@@ -1,13 +1,12 @@
 ---
-description: "Review GitHub Pull Request"
-agent: build
+name: gh-pr-code-review
+description: Review a GitHub Pull Request using the gh CLI and provide a comprehensive report with prioritized suggestions.
+disable-model-invocation: true
 ---
 
 # Review GitHub Pull Request
 
 Review a GitHub Pull Request using the `gh` CLI tool and provide a comprehensive report with suggestions.
-
-**PR Number:** {$ARGUMENTS}
 
 ## CRITICAL: MANDATORY FIRST STEPS
 
@@ -15,8 +14,7 @@ Review a GitHub Pull Request using the `gh` CLI tool and provide a comprehensive
 
 ### Step 1: Get PR Number (MANDATORY)
 
-- **IF** a PR number was provided above (not empty) → Use that number
-- **ELSE IF** user mentions a PR number in their message → Use that number
+- **IF** user mentions a PR number or URL in their message → Use it (pass a URL as-is wherever a `gh pr` command below shows `<number>`, so the repository isn't lost)
 - **ELSE** → Run `gh pr view --json number -q .number` to get it from current branch
 - DO NOT proceed without a valid PR number
 
@@ -102,9 +100,9 @@ Some languages and frameworks have a dedicated checklist skill for a deeper seco
 
 | If the changes include... | Suggest |
 | --- | --- |
-| `.rb`, `.rake`, `.erb`, `Gemfile`, `db/migrate/` | `gh-pr-rails-review-checklist` (run `/gh-pr-rails-review-checklist`) |
-| `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `next.config.*` | `gh-pr-react-review-checklist` (run `/gh-pr-react-review-checklist`) |
-| `.tf`, `.tfvars`, `.hcl`, Atmos files (`atmos.yaml`, `stacks/`), `.github/workflows/`, `Dockerfile`, compose files, dependency manifests and lockfiles, `.env*`, credentials config, or code touching authentication, authorization, payments, file uploads, personal data, webhooks or background jobs, multi-tenant data access, or LLM prompts and tools | `gh-pr-security-review-checklist` (run `/gh-pr-security-review-checklist`) |
+| `.rb`, `.rake`, `.erb`, `Gemfile`, `db/migrate/` | `gh-pr-rails-review-checklist` (run `@gh-pr-rails-review-checklist`) |
+| `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `next.config.*` | `gh-pr-react-review-checklist` (run `@gh-pr-react-review-checklist`) |
+| `.tf`, `.tfvars`, `.hcl`, Atmos files (`atmos.yaml`, `stacks/`), `.github/workflows/`, `Dockerfile`, compose files, dependency manifests and lockfiles, `.env*`, credentials config, or code touching authentication, authorization, payments, file uploads, personal data, webhooks or background jobs, multi-tenant data access, or LLM prompts and tools | `gh-pr-security-review-checklist` (run `@gh-pr-security-review-checklist`) |
 
 If the changes match more than one row (for example, a Rails API and a Next.js frontend), suggest each matching checklist. For the language rows, only suggest a checklist when the change is non-trivial (new or changed logic, components, models, controllers, migrations, or tests), and skip it for docs, config-only changes, renames, formatting, or very small changes. The security row is the exception: suggest it even for small changes (a one-line IAM policy or security group change can matter more than a large refactor), skipping it only for documentation- or formatting-only changes.
 
@@ -228,9 +226,9 @@ Multiple files need consistent error handling:
 
 (Optional. Omit this section if no follow-up applies. Include only the lines for checklists that match the changes.)
 
-- Ruby/Rails changes detected - consider running `/gh-pr-rails-review-checklist` for a Ruby/Rails smell, antipattern, and testing check.
-- JavaScript/TypeScript changes detected - consider running `/gh-pr-react-review-checklist` for a TypeScript, React, Next.js, and testing check.
-- Security-sensitive changes detected - consider running `/gh-pr-security-review-checklist` for a security check (secrets, application, auth, client-side, data isolation, messaging, resource exhaustion, AI/LLM, supply chain, infrastructure, CI/CD, and SOC 2/GDPR if requested).
+- Ruby/Rails changes detected - consider running `@gh-pr-rails-review-checklist` for a Ruby/Rails smell, antipattern, and testing check.
+- JavaScript/TypeScript changes detected - consider running `@gh-pr-react-review-checklist` for a TypeScript, React, Next.js, and testing check.
+- Security-sensitive changes detected - consider running `@gh-pr-security-review-checklist` for a security check (secrets, application, auth, client-side, data isolation, messaging, resource exhaustion, AI/LLM, supply chain, infrastructure, CI/CD, and SOC 2/GDPR if requested).
 ````
 
 ---

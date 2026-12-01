@@ -1,44 +1,67 @@
 ---
-description: "Rails Review Checklist"
-agent: build
+name: gh-pr-rails-review-checklist
+description: Check a GitHub Pull Request's Ruby/Rails changes against a Ruby and Rails smell, antipattern, and testing checklist using the gh CLI and provide a prioritized report.
+disable-model-invocation: true
 ---
 
-# Rails Review Checklist
+# GitHub PR Rails Review Checklist
 
-## Goal
+Review a GitHub Pull Request using the `gh` CLI tool and check its Ruby and Rails changes against the checklists below. This complements `gh-pr-code-review` (general correctness, security, clarity); it does not repeat that review.
 
-Provide a focused second-pass report for uncommitted Ruby and Rails changes, checking them against the Ruby and Rails checklists below. This complements `local-code-review` (general correctness, security, clarity); it does not repeat that review. The report lists checklist items the developer should address.
+## CRITICAL: MANDATORY FIRST STEPS
 
-## CRITICAL: MANDATORY FIRST STEP
+**YOU MUST follow these steps IN ORDER. DO NOT skip any step:**
 
-**YOU MUST run `git diff HEAD` as your ABSOLUTE FIRST action before doing ANYTHING else.**
+### Step 1: Get PR Number (MANDATORY)
 
-- DO NOT attempt to review code from context or memory
-- DO NOT skip this step under any circumstances
-- DO NOT proceed to the next step without running this command first
-- DO NOT assume you know what changed
+- **IF** user mentions a PR number or URL in their message → Use it (pass a URL as-is wherever a `gh pr` command below shows `<number>`, so the repository isn't lost)
+- **ELSE** → Run `gh pr view --json number -q .number` to get it from current branch
+- DO NOT proceed without a valid PR number
 
-If you do not run `git diff HEAD` first, you are failing to follow instructions.
+### Step 2: Gather PR Context (MANDATORY)
 
-## Process
+Run these `gh` CLI commands **in this exact order** (replace `<number>` with the PR number):
 
-Follow these steps IN ORDER. DO NOT skip any step:
+1. **FIRST**: `gh pr view <number>` - Get PR title, description, and metadata
+2. **SECOND**: `gh pr diff <number>` - Get ALL code changes (this is your primary source of truth)
+3. **THIRD**: `gh pr checks <number>` - Get CI/CD status
 
-1. **STEP 1 - Get Changes via Git (MANDATORY):** Run `git diff HEAD` in the terminal to retrieve ALL uncommitted changes. This is your primary source of truth for what to review. You can read existing files in the current directory for additional context if needed.
-2. **STEP 2 - Check Scope:** If the diff contains no Ruby/Rails files (`.rb`, `.rake`, `.erb`, `Gemfile`, `db/migrate/`, `config/` for a Rails app), output a single line saying there are no Ruby/Rails changes to check, and stop.
-3. **STEP 3 - Choose Review Mode:** Check the size of the diff with `git diff HEAD --shortstat`. If it touches more than 15 files or more than 800 changed lines, or the user asked for subagents, use **parallel subagents** as described in **Large Reviews: Parallel Subagents** below. Otherwise, or if the user asked not to use subagents, review it yourself in a single pass.
-4. **STEP 4 - Generate The Report:** Review the changes against BOTH checklists below and generate the report in markdown format. Only report items that actually appear in the diff. Rate each finding in terms of priority using the emoji system. Do not save the report in the filesystem. You should only output to chat.
+**CRITICAL WARNINGS:**
+- DO NOT attempt to review the PR without running these commands first
+- DO NOT use context or memory - use ONLY the output from these commands
+- DO NOT modify the PR - use ONLY read-only `gh` commands
+- DO NOT skip any of these three commands
 
-## Instructions
+### Step 3: Additional Context (Optional)
 
-1. This skill is report-only. Do NOT modify any files. The developer can run `local-code-review` if they want fixes applied.
-2. Only review the lines that changed (and the code they directly affect). Do not audit pre-existing code that the diff did not touch.
-3. You can read files in the current directory if you need more context (for example, to confirm whether a method is already covered by a test).
-4. When you give suggestions, please provide concrete example(s).
-5. When suggesting changes related to a code block, please quote the code block.
-6. In the report, you can also list a few questions if there are ambiguities.
-7. **Only include files in the report that have specific suggestions or issues.** Do not create sections for files that look good with no changes needed.
-8. Use judgment: a checklist item is a prompt to look, not a rule to enforce. Skip items that are not a real problem in context, and prefer a few well-explained findings over a long list of nitpicks.
+You MAY read relevant files in the workspace for additional context if needed.
+
+### Step 4: Check Scope (MANDATORY)
+
+If the PR diff contains no Ruby/Rails files (`.rb`, `.rake`, `.erb`, `Gemfile`, `db/migrate/`, `config/` for a Rails app), output a single line saying there are no Ruby/Rails changes to check, and stop.
+
+### Step 5: Choose Review Mode (MANDATORY)
+
+Check the size of the PR: count the changed files and lines, for example with `--shortstat` on the `git diff` command you used, or with `gh pr view <number> --json additions,deletions,changedFiles`. If it touches more than 15 files or more than 800 changed lines, or the user asked for subagents, use **parallel subagents** as described in **Large Reviews: Parallel Subagents** below. Otherwise, or if the user asked not to use subagents, review it yourself in a single pass.
+
+### Step 6: Generate Report (MANDATORY)
+
+Provide the review report directly in the chat (do NOT create files).
+
+Review the PR's changes against BOTH checklists below. Only report items that actually appear in the diff.
+
+**Response Guidelines:**
+
+- This skill is report-only. Do NOT modify any files, and do NOT post comments or reviews to the PR
+- Only review the lines the PR changed (and the code they directly affect). Do not audit pre-existing code that the PR did not touch
+- Use judgment: a checklist item is a prompt to look, not a rule to enforce. Skip items that are not a real problem in context, and prefer a few well-explained findings over a long list of nitpicks
+- Use concrete examples with code snippets
+- Quote the original code when suggesting changes
+- Provide suggested fixes using unified diff format (see below)
+- Include up to 3 questions for the PR author if clarification is needed
+- **Only include files in the report that have specific suggestions or issues.** Do not create sections for files that look good with no changes needed
+
+---
 
 ## Large Reviews: Parallel Subagents
 
@@ -113,68 +136,131 @@ Code smells to look for in the changed code:
 7. **Coverage at the right level** - A new endpoint with no request spec, or a user flow with no system spec. Fix: add coverage at the boundary that changed.
 8. **Flaky tests** - Dependence on the current time, ordering, random data, or network. Fix: freeze time, sort explicitly, and seed or stub randomness.
 
-## Audience
+---
 
-1. The audience of this report is the PR reviewer. Please make sure it's easy to follow. Usually, the reviewer also doesn't have all the context.
-2. Use emoji color-coding for priority levels:
-   - 🟣 SHOULD FIX (purple) - Critical issues that must be addressed
-   - 🔴 HIGH (red) - Important issues that should be addressed
-   - 🟡 MEDIUM (yellow) - Nice-to-have improvements
-   - 🟢 LOW (green) - Minor suggestions or style preferences
+## Unified Diff Format
+
+When suggesting code changes, use unified diff format:
+
+**Rules:**
+
+- Include the file paths: `--- path/to/file` and `+++ path/to/file` (no timestamps or prefixes)
+- Start each hunk with `@@` line indicating line numbers
+- Mark removed lines with `-` prefix
+- Mark added/new lines with `+` prefix
+- Preserve exact indentation and spacing
+- Include complete code blocks when editing functions/methods
+- To move code: use 2 hunks (1 to delete, 1 to insert)
+- To create new files: use `--- /dev/null` to `+++ path/to/new/file`
+
+**Example:**
+
+```diff
+--- src/example.js
++++ src/example.js
+@@ -10,3 +10,3 @@
+ function calculate(x, y) {
+-  return x + y;
++  return x * y;
+ }
+```
+
+---
 
 ## Report Format
 
-The report should follow this format:
+Structure your review report as follows:
 
 Output the report as normal rendered markdown following the structure below. The code fence below only delimits the template - do not include it in your output or wrap your report in a code fence.
 
 ````markdown
-# Description
+# Pull Request Rails Review Checklist
 
-(Describe what the Ruby/Rails changes are about in one or two sentences.)
+**PR:** https://github.com/<repo>/pull/<number>
 
-# Specific Suggestions
+## Overview
 
-1. File: (file 1 path)
-   Priority: 🟣 SHOULD FIX
-   Checklist item: (Ruby or Rails, and the item name, e.g. "Rails: N+1 queries")
-   Line 3-5:
-   (suggestion here)
+Brief description of the Ruby/Rails changes in this PR (one or two sentences).
 
-Suggested changes: (if there are any)
-(suggested changes here - use Unified Diff)
+## File-Specific Suggestions
 
-2. File: (file 2 path)
-   Priority: 🔴 HIGH
-   Checklist item: (item name)
-   Line 5-6:
-   (suggestion here)
+### 1. `path/to/file1.rb`
 
-(Note: Only include files that have specific suggestions. Omit files with no issues.)
+**Priority:** 🔴 SHOULD FIX
+**Lines:** 15-20
+**Checklist item:** [Ruby or Rails, and the item name, e.g. "Rails: N+1 queries"]
 
-# General Suggestions
+**Issue:** [Describe the problem]
 
-(If there are suggestions that are related to many files. List them here)
+**Current code:**
 
-1. (Suggestion title here)
-   Priority: 🟡 MEDIUM
-   Checklist item: (item name)
+```ruby
+# Quote the problematic code
+```
 
-File 1: (file path)
-(Write what should be changed here)
+**Suggested fix:**
 
-File 2: (file_path)
-(Write what should be changed here)
+```diff
+--- path/to/file1.rb
++++ path/to/file1.rb
+@@ -15,2 +15,2 @@
+-# old code
++# new code
+```
 
-# Questions
+### 2. `db/migrate/20240101000000_add_index.rb`
 
-(If there are questions for the PR owner, list them here)
+**Priority:** 🟡 MEDIUM
+**Lines:** 8-10
+**Checklist item:** [item name]
 
-# Conclusion
+**Issue:** [Describe the problem]
 
-- Checklist result: (No issues found/Minor issues/Issues need attention)
-- Blocking issues: (None/List them)
+[Continue for each file...]
+
+## Cross-Cutting Concerns
+
+### Business Logic Spread Across Controllers
+
+**Priority:** 🟡 MEDIUM
+**Checklist item:** [item name]
+
+Multiple files share the same problem:
+
+**File:** `app/controllers/orders_controller.rb`
+
+```diff
+[diff here]
+```
+
+**File:** `app/controllers/invoices_controller.rb`
+
+```diff
+[diff here]
+```
+
+## Questions for PR Author
+
+1. [Question about unclear logic or missing context]
+2. [Question about test coverage]
+
+## Conclusion
+
+**Checklist result:** [No issues found ✅ | Minor issues ⚠️ | Issues need attention ❌]
+
+**Blocking issues:** [None | List them]
 ````
+
+---
+
+## Priority Levels
+
+Use emoji color-coding for priorities:
+
+- 🟣 CRITICAL - Must fix before merge (security, data loss, breaking changes)
+- 🔴 SHOULD FIX - Important issues (bugs, logic errors, significant problems)
+- 🟡 MEDIUM - Improvements recommended (code quality, maintainability)
+- 🟢 LOW - Nice to have (style, minor optimizations, suggestions)
 
 ## Sources
 

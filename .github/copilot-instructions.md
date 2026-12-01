@@ -18,12 +18,11 @@ This is a **reference library**, not a running application. It contains reusable
 ├── Claude Code/
 │   └── Skills/<name>/SKILL.md   # One folder per skill
 ├── opencode/               # Pre-converted versions for Opencode CLI
-│   ├── command/             # Task-prompt equivalents (agent: build)
-│   └── README.md
+│   └── skills/<name>/SKILL.md  # One folder per skill
 ├── install-copilot.sh      # Installs to ~/Library/Application Support/Code/User/prompts (macOS)
 ├── install-cursor.sh       # Installs to ~/.cursor/skills/
 ├── install-claude.sh       # Installs to ~/.claude/skills/
-├── install-opencode.sh     # Installs to ~/.config/opencode/command/
+├── install-opencode.sh     # Installs to ~/.config/opencode/skills/
 ├── AGENTS.md                # Condensed agent-facing conventions
 └── .github/                 # Repository configuration (this file)
 ```
@@ -32,7 +31,7 @@ This is a **reference library**, not a running application. It contains reusable
 - **GitHub Copilot (VS Code)**: `~/Library/Application Support/Code/User/prompts` (macOS) or equivalent on other platforms
 - **Cursor**: `~/.cursor/skills/`
 - **Claude Code**: `~/.claude/skills/`
-- **Opencode CLI**: `~/.config/opencode/command/`
+- **Opencode CLI**: `~/.config/opencode/skills/`
 
 ## Architecture: Four Platforms, One Prompt Library
 
@@ -95,18 +94,19 @@ Same shape as Cursor skills, invoked as `/name` in Claude Code. Body content is 
 
 **Naming:** the local code review skill is named `local-code-review` across all platforms (not `code-review`) because Claude Code has its own built-in `/code-review` command this would otherwise collide with.
 
-### Opencode Commands (`opencode/command/*.md`)
-Mirrors of the Copilot prompt files.
+### Opencode Skills (`opencode/skills/<name>/SKILL.md`)
+Same shape as Cursor and Claude Code skills. Opencode skills are not slash commands: the user mentions `@name` in a prompt or picks one from `/skills`.
 
 **Frontmatter:**
 ```yaml
 ---
-description: "Brief description"
-agent: build
+name: skill-name
+description: What it does and when to use it
+disable-model-invocation: true
 ---
 ```
 
-Opencode commands additionally support `{$ARGUMENTS}` for passing a single parameter (PR number/URL, file path) at invocation time — add a line like `**PR Number/URL:** {$ARGUMENTS}` near the top and reference it in the step that consumes it, when the prompt naturally takes such an argument.
+Opencode skills get no `$ARGUMENTS` substitution. Word the step that needs a PR number or file path to read it from the user's message.
 
 ## The Quadruple-Platform Rule: THE MOST CRITICAL RULE
 
@@ -115,18 +115,18 @@ Opencode commands additionally support `{$ARGUMENTS}` for passing a single param
 1. `Github Copilot/Prompt Files/name.prompt.md`
 2. `Cursor/Skills/name/SKILL.md`
 3. `Claude Code/Skills/name/SKILL.md`
-4. `opencode/command/name.md`
+4. `opencode/skills/name/SKILL.md`
 
 (the local code review skill is named `local-code-review` in all four locations, not `code-review`)
 
 **The conversion between platforms:**
-1. Copilot `agent: agent` → Cursor/Claude Code `name` + `description` + `disable-model-invocation: true` → Opencode `agent: build`
+1. Copilot `agent: agent` → Cursor/Claude Code `name` + `description` + `disable-model-invocation: true` → Opencode: the same three keys
 2. Body content is a mirror across all four — same steps, same examples, same output format
 3. Deviate from an identical body ONLY when a tool genuinely can't do what another can (e.g. Copilot in VS Code must avoid `gh pr diff`, which crashes VS Code, and use `git diff` instead) — that's the exception, document why inline, don't silently diverge
-4. Add `{$ARGUMENTS}` in the Opencode version wherever the prompt takes a natural single argument
+4. In the Opencode version, refer to other skills as `@name` and don't use `$ARGUMENTS` placeholders
 
 **Example:**
-- `Github Copilot/Prompt Files/local-code-review.prompt.md` → `Cursor/Skills/local-code-review/SKILL.md` → `Claude Code/Skills/local-code-review/SKILL.md` → `opencode/command/local-code-review.md`
+- `Github Copilot/Prompt Files/local-code-review.prompt.md` → `Cursor/Skills/local-code-review/SKILL.md` → `Claude Code/Skills/local-code-review/SKILL.md` → `opencode/skills/local-code-review/SKILL.md`
 
 ## Common Patterns
 
@@ -153,7 +153,7 @@ Detailed guidance with numbered steps
 
 ## Critical Workflows
 
-**Code Review Pattern (`local-code-review.prompt.md` / Cursor+Claude Code `local-code-review` / `opencode/command/local-code-review.md`):**
+**Code Review Pattern (`local-code-review.prompt.md` / Cursor+Claude Code `local-code-review` / `opencode/skills/local-code-review/SKILL.md`):**
 - **ALWAYS** start with `git diff HEAD` - this is mandatory, not optional
 - Generate report with priority emoji coding: 🟣 CRITICAL, 🔴 HIGH, 🟡 MEDIUM, 🟢 LOW
 - Auto-apply appropriate fixes (security, bugs, style) that are in scope
@@ -162,7 +162,7 @@ Detailed guidance with numbered steps
 - Large reviews (>15 files or >800 changed lines, or on request) are split across parallel subagents, one per "What to Review" topic, then merged by the main agent; falls back to single-pass when subagents are unavailable or fail
 - End with an optional "Suggested Follow-ups" line that recommends `rails-review-checklist`, `react-review-checklist`, and/or `security-review-checklist` (never runs them) when non-trivial Ruby/Rails or JS/TS files changed, or when security-sensitive files changed (Terraform, workflows, Dockerfiles, dependency manifests, auth code, webhooks or background jobs, multi-tenant data access, LLM prompts and tools) — even for small changes; the pattern→skill table lives in the prompt and is the one place to extend for new checklist skills
 
-**Review Checklist Pattern (`rails-review-checklist.prompt.md` / Cursor+Claude Code `rails-review-checklist` / `opencode/command/rails-review-checklist.md`):**
+**Review Checklist Pattern (`rails-review-checklist.prompt.md` / Cursor+Claude Code `rails-review-checklist` / `opencode/skills/rails-review-checklist/SKILL.md`):**
 - Focused second pass alongside `local-code-review`: **ALWAYS** start with `git diff HEAD`, then check the changes against a "Ruby (any)" checklist and a "Rails" checklist
 - Report-only (never modifies files); exits with a one-line note if the diff has no Ruby/Rails files
 - Same priority emoji coding and report style as `local-code-review`; checklist items are prompts to look, not rules to enforce
@@ -206,7 +206,7 @@ Detailed guidance with numbered steps
 - Fetch unresolved review threads via `gh api graphql` (the REST API doesn't expose resolution state)
 - Per thread: fix in-scope issues directly, or draft a reply for out-of-scope/disagreed concerns — **never post a reply without user approval**
 - Run tests/lint before resolving anything, then run `local-code-review` on the changes if (and only if) code was changed
-- `local-code-review` has `disable-model-invocation: true` (and prompt files/commands can't be invoked as tools), so the agent can't call it directly: Step 5 tells it to read the installed `local-code-review` file by its per-platform path and follow it, with a fallback inline review
+- `local-code-review` has `disable-model-invocation: true` (and Copilot prompt files can't be invoked as tools), so the agent can't call it directly: Step 5 tells it to read the installed `local-code-review` file by its per-platform path and follow it, with a fallback inline review
 - Resolve fixed threads via a GraphQL `resolveReviewThread` mutation; post approved replies via the REST replies endpoint
 - Read-only until the fix/reply step — no PR mutation happens without a decision per thread
 
@@ -229,7 +229,7 @@ Detailed guidance with numbered steps
 - `install-copilot.sh` copies `Github Copilot/Prompt Files/` to `~/Library/Application Support/Code/User/prompts` (macOS)
 - `install-cursor.sh` copies `Cursor/Skills/*/SKILL.md` to `~/.cursor/skills/`
 - `install-claude.sh` copies `Claude Code/Skills/*/SKILL.md` to `~/.claude/skills/`
-- `install-opencode.sh` copies `opencode/command/` to `~/.config/opencode/command/`
+- `install-opencode.sh` copies `opencode/skills/*/SKILL.md` to `~/.config/opencode/skills/`, then offers (default No) to delete command files in `command/` or `commands/` that share a skill's name, whoever created them
 - Scripts detect file conflicts and preserve unchanged files
 - For GitHub Copilot: Restart VS Code after installation if prompts don't appear immediately; for Cursor/Claude Code, restart those tools too
 
@@ -237,8 +237,7 @@ Detailed guidance with numbered steps
 
 - **Prompt Files**: `kebab-case.prompt.md`
 - **Instructions**: `kebab-case.instructions.md`
-- **Cursor / Claude Code Skills**: `kebab-case/SKILL.md` (one folder per skill)
-- **Opencode**: `kebab-case.md` under `command/`
+- **Cursor / Claude Code / Opencode Skills**: `kebab-case/SKILL.md` (one folder per skill)
 - **Deprecated**: Move to `deprecated/` subfolder, don't delete
 
 ## When Creating New Prompts
@@ -253,8 +252,8 @@ Detailed guidance with numbered steps
    - Copilot: `Github Copilot/Prompt Files/name.prompt.md` with `agent: agent`
    - Cursor: `Cursor/Skills/name/SKILL.md` with `name` + `description` + `disable-model-invocation: true`
    - Claude Code: `Claude Code/Skills/name/SKILL.md`, same frontmatter shape as Cursor
-   - Opencode: `opencode/command/name.md` with `agent: build`
-8. **Update docs** - **CRITICAL:** Add the new prompt to the root `README.md` tables (all four platform columns), `opencode/README.md`'s command tables, and this file's pattern list. Users rely on these docs to find available prompts.
+   - Opencode: `opencode/skills/name/SKILL.md`, same frontmatter shape as Cursor
+8. **Update docs** - **CRITICAL:** Add the new prompt to the root `README.md` tables (all four platform columns) and this file's pattern list. Users rely on these docs to find available prompts.
 
 ## Important Notes
 
@@ -262,6 +261,6 @@ Detailed guidance with numbered steps
 - **Context Window**: Instructions (`.instructions.md`) auto-apply and consume context space - use judiciously; they exist only for GitHub Copilot
 - **Git Integration**: Many prompts assume git repository context
 - **Read-only Operations**: `gh-pr-code-review` uses ONLY read-only `gh` commands; `address-pr-comments` fixes code and posts replies/resolutions, but only after per-thread user approval for anything it decides not to fix
-- **Autonomous Execution**: `agent: agent` (Copilot) / `agent: build` (Opencode) prompts should solve problems completely before returning control.
+- **Autonomous Execution**: `agent: agent` (Copilot) prompts should solve problems completely before returning control.
 - **Todo Lists**: Use markdown checklist format for tracking multi-step tasks
 - **Deprecation**: Move deprecated files to `deprecated/` subfolder, don't delete them

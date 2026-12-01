@@ -1,6 +1,7 @@
 ---
-description: "Investigate a Linear issue across soraban-api and soraban-react-app, design a shared API contract, then create [API] and [UI] coding-agent subtickets. Use when splitting a Linear ticket into implementation subtickets, building Linear tickets from a spec, or the user names a Linear ID (e.g. SOR-12345) for backend/frontend work breakdown."
-agent: build
+name: linear-implementation-subtickets
+description: Investigate a Linear issue across soraban-api and soraban-react-app, design a shared API contract, then create [API] and [UI] coding-agent subtickets. Use when splitting a Linear ticket into implementation subtickets, building Linear tickets from a spec, or the user names a Linear ID (e.g. SOR-12345) for backend/frontend work breakdown.
+disable-model-invocation: true
 ---
 
 # Linear implementation subtickets

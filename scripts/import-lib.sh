@@ -87,7 +87,7 @@ strip_frontmatter() {
     ' "$1"
 }
 
-# Write a Cursor/Claude Code style SKILL.md (folder + frontmatter: name/description/disable-model-invocation).
+# Write a Cursor/Claude Code/Opencode style SKILL.md (folder + frontmatter: name/description/disable-model-invocation).
 write_skill_md() {
     local target_dir="$1" name="$2" description="$3" body_file="$4"
     mkdir -p "$target_dir"
@@ -102,14 +102,14 @@ write_skill_md() {
     } >"$target_dir/SKILL.md"
 }
 
-# Write a flat prompt/command file (Copilot prompt file or Opencode command: frontmatter description + agent).
+# Write a flat prompt file (Copilot prompt file: frontmatter description + agent).
 write_flat_prompt() {
-    local target_file="$1" description="$2" agent_value="$3" body_file="$4"
+    local target_file="$1" description="$2" body_file="$3"
     mkdir -p "$(dirname "$target_file")"
     {
         echo "---"
         printf 'description: %s\n' "$(yaml_quote "$description")"
-        echo "agent: $agent_value"
+        echo "agent: agent"
         echo "---"
         echo ""
         cat "$body_file"

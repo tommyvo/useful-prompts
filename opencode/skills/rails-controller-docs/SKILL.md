@@ -1,6 +1,7 @@
 ---
-description: "Generate documentation for Rails controller"
-agent: build
+name: rails-controller-docs
+description: Generate comprehensive markdown documentation for a Rails controller, including actions, routes, request/response formats, and business logic.
+disable-model-invocation: true
 ---
 
 # Rails Controller Documentation Generator
@@ -8,8 +9,6 @@ agent: build
 ## Goal
 
 Generate comprehensive markdown documentation for a Rails controller, including all actions, routes, request/response formats, authentication requirements, and business logic.
-
-**Controller File Path:** {$ARGUMENTS}
 
 ## CRITICAL: MANDATORY PROCESS
 
@@ -19,8 +18,7 @@ Follow these steps **IN EXACT ORDER**. DO NOT skip any step:
 
 **YOU MUST determine which controller file to document:**
 
-- **IF** a controller file path was provided above (not empty) → Use that path
-- **ELSE IF** user specifies a controller file → Use that file path
+- **IF** user specifies a controller file → Use that file path
 - **ELSE IF** a file is currently open in the editor → Check if it's a controller file
 - **ELSE** → STOP and ask the user to provide the controller file path
 

@@ -18,7 +18,7 @@ SOURCE_DIR="$HOME/.cursor/skills"
 CURSOR_SKILLS_DIR="$REPO_ROOT/Cursor/Skills"
 CLAUDE_SKILLS_DIR="$REPO_ROOT/Claude Code/Skills"
 COPILOT_PROMPTS_DIR="$REPO_ROOT/Github Copilot/Prompt Files"
-OPENCODE_COMMAND_DIR="$REPO_ROOT/opencode/command"
+OPENCODE_SKILLS_DIR="$REPO_ROOT/opencode/skills"
 
 RULES_SOURCE_DIR="$HOME/.cursor/rules"
 CURSOR_RULES_DIR="$REPO_ROOT/Cursor/rules"
@@ -46,7 +46,7 @@ if [ -d "$SOURCE_DIR" ]; then
             else
                 skills_changed+=("$name")
             fi
-        elif [ -f "$CLAUDE_SKILLS_DIR/$name/SKILL.md" ] || [ -f "$COPILOT_PROMPTS_DIR/$name.prompt.md" ] || [ -f "$OPENCODE_COMMAND_DIR/$name.md" ]; then
+        elif [ -f "$CLAUDE_SKILLS_DIR/$name/SKILL.md" ] || [ -f "$COPILOT_PROMPTS_DIR/$name.prompt.md" ] || [ -f "$OPENCODE_SKILLS_DIR/$name/SKILL.md" ]; then
             # Canonical Cursor copy is missing, but a ported copy already
             # exists on another platform (possibly hand-diverged) — treat as
             # changed so it isn't silently overwritten.
@@ -153,7 +153,7 @@ if [ ${#skills_new[@]} -gt 0 ] || [ ${#skills_changed[@]} -gt 0 ]; then
     echo "  • Cursor/Skills/<name>/SKILL.md        (canonical copy)"
     echo "  • Claude Code/Skills/<name>/SKILL.md   (identical shape)"
     echo "  • Github Copilot/Prompt Files/<name>.prompt.md   (generated)"
-    echo "  • opencode/command/<name>.md           (generated)"
+    echo "  • opencode/skills/<name>/SKILL.md      (generated)"
     echo ""
 fi
 
@@ -186,8 +186,8 @@ import_skill() {
     cp "$src" "$CURSOR_SKILLS_DIR/$name/SKILL.md"
 
     write_skill_md "$CLAUDE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
-    write_flat_prompt "$COPILOT_PROMPTS_DIR/$name.prompt.md" "$description" "agent" "$tmpbody"
-    write_flat_prompt "$OPENCODE_COMMAND_DIR/$name.md" "$description" "build" "$tmpbody"
+    write_flat_prompt "$COPILOT_PROMPTS_DIR/$name.prompt.md" "$description" "$tmpbody"
+    write_skill_md "$OPENCODE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
 
     echo "  ✓ $name"
 }

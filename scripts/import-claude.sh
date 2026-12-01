@@ -15,7 +15,7 @@ SOURCE_DIR="$HOME/.claude/skills"
 CLAUDE_SKILLS_DIR="$REPO_ROOT/Claude Code/Skills"
 CURSOR_SKILLS_DIR="$REPO_ROOT/Cursor/Skills"
 COPILOT_PROMPTS_DIR="$REPO_ROOT/Github Copilot/Prompt Files"
-OPENCODE_COMMAND_DIR="$REPO_ROOT/opencode/command"
+OPENCODE_SKILLS_DIR="$REPO_ROOT/opencode/skills"
 
 import_banner "Claude Code Skills Importer"
 
@@ -39,7 +39,7 @@ while IFS= read -r -d '' dir; do
         else
             changed_skills+=("$name")
         fi
-    elif [ -f "$CURSOR_SKILLS_DIR/$name/SKILL.md" ] || [ -f "$COPILOT_PROMPTS_DIR/$name.prompt.md" ] || [ -f "$OPENCODE_COMMAND_DIR/$name.md" ]; then
+    elif [ -f "$CURSOR_SKILLS_DIR/$name/SKILL.md" ] || [ -f "$COPILOT_PROMPTS_DIR/$name.prompt.md" ] || [ -f "$OPENCODE_SKILLS_DIR/$name/SKILL.md" ]; then
         # Canonical Claude Code copy is missing, but a ported copy already
         # exists on another platform (possibly hand-diverged) — treat as
         # changed so it isn't silently overwritten.
@@ -84,7 +84,7 @@ echo -e "${BLUE}Each imported skill will be written to:${NC}"
 echo "  • Claude Code/Skills/<name>/SKILL.md   (canonical copy)"
 echo "  • Cursor/Skills/<name>/SKILL.md        (identical shape)"
 echo "  • Github Copilot/Prompt Files/<name>.prompt.md   (generated)"
-echo "  • opencode/command/<name>.md           (generated)"
+echo "  • opencode/skills/<name>/SKILL.md      (generated)"
 echo ""
 
 confirm_proceed || {
@@ -110,8 +110,8 @@ import_skill() {
     cp "$src" "$CLAUDE_SKILLS_DIR/$name/SKILL.md"
 
     write_skill_md "$CURSOR_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
-    write_flat_prompt "$COPILOT_PROMPTS_DIR/$name.prompt.md" "$description" "agent" "$tmpbody"
-    write_flat_prompt "$OPENCODE_COMMAND_DIR/$name.md" "$description" "build" "$tmpbody"
+    write_flat_prompt "$COPILOT_PROMPTS_DIR/$name.prompt.md" "$description" "$tmpbody"
+    write_skill_md "$OPENCODE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
 
     echo "  ✓ $name"
 }

@@ -1,7 +1,9 @@
 #!/bin/bash
 
-# Opencode Prompts Installer
-# Installs command prompts to ~/.config/opencode
+# Opencode Skills Installer
+# Installs skills to ~/.config/opencode/skills/ for global use, and offers to
+# remove command files that share a name with one of those skills (typically
+# left over from earlier versions of this script).
 
 set -e
 
@@ -14,143 +16,124 @@ NC='\033[0m' # No Color
 
 # Configuration
 OPENCODE_CONFIG_DIR="$HOME/.config/opencode"
+OPENCODE_SKILLS_DIR="$OPENCODE_CONFIG_DIR/skills"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SOURCE_DIR="$SCRIPT_DIR/../opencode"
+SKILLS_DIR="$SCRIPT_DIR/../opencode/skills"
 
-# Check if opencode directory exists
-if [ ! -d "$SOURCE_DIR" ]; then
-    echo -e "${RED}Error: opencode directory not found at $SOURCE_DIR${NC}"
+# Check if source directory exists
+if [ ! -d "$SKILLS_DIR" ]; then
+    echo -e "${RED}Error: Skills directory not found at $SKILLS_DIR${NC}"
     exit 1
 fi
 
-# Function to check for file conflicts (files that exist and have different content)
-check_conflicts() {
-    local target_dir="$1"
-    local source_dir="$2"
-    local conflicts=()
+# Command files with the same name as a skill in this repo. Left in place they
+# would keep running an old copy as /<name>. Other command files are ignored.
+remove_legacy_commands() {
+    local legacy=() skill dir response
 
-    if [ -d "$target_dir" ]; then
-        for file in "$source_dir"/*.md; do
-            [ -f "$file" ] || continue
-            local filename=$(basename "$file")
-            if [ -f "$target_dir/$filename" ]; then
-                # Check if files differ
-                if ! cmp -s "$file" "$target_dir/$filename"; then
-                    conflicts+=("$filename")
-                fi
+    for skill in "${skills[@]}"; do
+        for dir in command commands; do
+            if [ -f "$OPENCODE_CONFIG_DIR/$dir/$skill.md" ]; then
+                legacy+=("$OPENCODE_CONFIG_DIR/$dir/$skill.md")
             fi
         done
-    fi
-
-    echo "${conflicts[@]}"
-}
-
-# Function to list files to be installed
-list_files() {
-    local source_dir="$1"
-    local files=()
-
-    for file in "$source_dir"/*.md; do
-        [ -f "$file" ] || continue
-        files+=("$(basename "$file")")
     done
 
-    echo "${files[@]}"
-}
+    [ ${#legacy[@]} -gt 0 ] || return 0
 
-echo -e "${BLUE}╔════════════════════════════════════════════════╗${NC}"
-echo -e "${BLUE}║   Opencode Prompts Installer                  ║${NC}"
-echo -e "${BLUE}╔════════════════════════════════════════════════╗${NC}"
-echo ""
-
-# Show what will be installed
-echo -e "${YELLOW}⚠️  This will install the following prompts globally for Opencode:${NC}"
-echo ""
-
-# List commands
-command_files=($(list_files "$SOURCE_DIR/command"))
-if [ ${#command_files[@]} -gt 0 ]; then
-    echo -e "${GREEN}Commands (${#command_files[@]}):${NC}"
-    for file in "${command_files[@]}"; do
+    echo -e "${YELLOW}⚠️  These command files share a name with a skill (old installs, or your own):${NC}"
+    for file in "${legacy[@]}"; do
         echo "  • $file"
     done
     echo ""
-fi
+    echo -e "${BLUE}Delete them? Any local edits to them will be lost. [y/N]${NC} "
+    read -r response || response=""
 
-# Check for conflicts
-echo -e "${BLUE}Target directory:${NC} $OPENCODE_CONFIG_DIR"
+    if [[ "$response" =~ ^[Yy]$ ]]; then
+        rm -f -- "${legacy[@]}"
+        echo -e "${GREEN}✓${NC} Removed ${#legacy[@]} command file(s)."
+    else
+        echo "Kept the command files."
+    fi
+    echo ""
+}
+
+echo -e "${BLUE}╔════════════════════════════════════════════════╗${NC}"
+echo -e "${BLUE}║          Opencode Skills Installer             ║${NC}"
+echo -e "${BLUE}╚════════════════════════════════════════════════╝${NC}"
 echo ""
 
-command_conflicts=($(check_conflicts "$OPENCODE_CONFIG_DIR/command" "$SOURCE_DIR/command"))
+# Collect skills
+skills=()
+while IFS= read -r -d '' dir; do
+    [ -f "$dir/SKILL.md" ] && skills+=("$(basename "$dir")")
+done < <(find "$SKILLS_DIR" -mindepth 1 -maxdepth 1 -type d -print0 | sort -z)
 
-# Compute which files will be added (new files) and which are unchanged (identical)
-command_added=()
-command_unchanged=()
+if [ ${#skills[@]} -eq 0 ]; then
+    echo -e "${RED}No skills found in $SKILLS_DIR${NC}"
+    exit 1
+fi
 
-for file in "${command_files[@]}"; do
-    if [ -f "$OPENCODE_CONFIG_DIR/command/$file" ]; then
-        # File exists - check if it's in conflicts (different) or unchanged (identical)
-        if [[ " ${command_conflicts[*]} " =~ " $file " ]]; then
-            # File is different, it's in conflicts array (will be shown as modified)
-            :
+echo -e "${YELLOW}⚠️  This will install the following skills globally for Opencode:${NC}"
+echo ""
+echo -e "${GREEN}Skills (${#skills[@]}):${NC}"
+for skill in "${skills[@]}"; do
+    echo "  • $skill"
+done
+echo ""
+
+echo -e "${BLUE}Target directory:${NC} $OPENCODE_SKILLS_DIR"
+echo ""
+
+# Categorize: added, modified, unchanged
+added=()
+modified=()
+unchanged=()
+
+for skill in "${skills[@]}"; do
+    target="$OPENCODE_SKILLS_DIR/$skill/SKILL.md"
+    source="$SKILLS_DIR/$skill/SKILL.md"
+    if [ -f "$target" ]; then
+        if cmp -s "$source" "$target"; then
+            unchanged+=("$skill")
         else
-            # File exists and is identical
-            command_unchanged+=("$file")
+            modified+=("$skill")
         fi
     else
-        # File doesn't exist - it will be added
-        command_added+=("$file")
+        added+=("$skill")
     fi
 done
 
-# Show summary of what will change: added vs modified
-if [ ${#command_added[@]} -gt 0 ]; then
-    echo -e "${GREEN}The following files will be ADDED:${NC}"
-    echo ""
-    if [ ${#command_added[@]} -gt 0 ]; then
-        echo -e "${GREEN}Commands:${NC}"
-        for file in "${command_added[@]}"; do
-            echo "  • $file"
-        done
-        echo ""
-    fi
-fi
-
-if [ ${#command_conflicts[@]} -gt 0 ]; then
-    echo -e "${YELLOW}⚠️  The following files will be MODIFIED / OVERWRITTEN:${NC}"
-    echo ""
-
-
-    if [ ${#command_conflicts[@]} -gt 0 ]; then
-        echo -e "${YELLOW}Commands:${NC}"
-        for file in "${command_conflicts[@]}"; do
-            echo "  • $file"
-        done
-        echo ""
-    fi
-fi
-
-if [ ${#command_unchanged[@]} -gt 0 ]; then
-    echo -e "${BLUE}The following files are already up-to-date (no changes):${NC}"
-    echo ""
-    if [ ${#command_unchanged[@]} -gt 0 ]; then
-        echo -e "${BLUE}Commands:${NC}"
-        for file in "${command_unchanged[@]}"; do
-            echo "  • $file"
-        done
-        echo ""
-    fi
-fi
-
-if [ -f "$OPENCODE_CONFIG_DIR/config" ] || [ -f "$OPENCODE_CONFIG_DIR/config.json" ]; then
-    echo -e "${GREEN}✓${NC} Existing config file will NOT be modified"
+# Show what will change
+if [ ${#added[@]} -gt 0 ]; then
+    echo -e "${GREEN}The following skills will be ADDED:${NC}"
+    for skill in "${added[@]}"; do
+        echo "  • $skill"
+    done
     echo ""
 fi
 
-# Check if there are any changes to install
-if [ ${#command_added[@]} -eq 0 ] && [ ${#command_conflicts[@]} -eq 0 ]; then
-    echo -e "${GREEN}✅ All files are already up-to-date. Nothing to install.${NC}"
+if [ ${#modified[@]} -gt 0 ]; then
+    echo -e "${YELLOW}⚠️  The following skills will be MODIFIED / OVERWRITTEN:${NC}"
+    for skill in "${modified[@]}"; do
+        echo "  • $skill"
+    done
     echo ""
+fi
+
+if [ ${#unchanged[@]} -gt 0 ]; then
+    echo -e "${BLUE}The following skills are already up-to-date (no changes):${NC}"
+    for skill in "${unchanged[@]}"; do
+        echo "  • $skill"
+    done
+    echo ""
+fi
+
+# Nothing to install? Old command files may still need removing.
+if [ ${#added[@]} -eq 0 ] && [ ${#modified[@]} -eq 0 ]; then
+    echo -e "${GREEN}✅ All skills are already up-to-date. Nothing to install.${NC}"
+    echo ""
+    remove_legacy_commands
     exit 0
 fi
 
@@ -158,7 +141,6 @@ fi
 echo -e "${BLUE}Do you want to proceed with the installation? [Y/n]${NC} "
 read -r response
 
-# Treat empty response as yes
 if [ -z "$response" ]; then
     response="y"
 fi
@@ -169,30 +151,28 @@ if [[ ! "$response" =~ ^[Yy]$ ]]; then
 fi
 
 echo ""
-echo -e "${BLUE}Installing prompts...${NC}"
+echo -e "${BLUE}Installing skills...${NC}"
 echo ""
 
-# Create directories if they don't exist
-mkdir -p "$OPENCODE_CONFIG_DIR/command"
+for skill in "${skills[@]}"; do
+    target_dir="$OPENCODE_SKILLS_DIR/$skill"
+    mkdir -p "$target_dir"
+    cp "$SKILLS_DIR/$skill/SKILL.md" "$target_dir/SKILL.md"
+    echo "  ✓ $skill"
+done
+echo ""
 
-# Copy commands
-if [ ${#command_files[@]} -gt 0 ]; then
-    echo -e "${GREEN}Installing commands...${NC}"
-    for file in "${command_files[@]}"; do
-        cp "$SOURCE_DIR/command/$file" "$OPENCODE_CONFIG_DIR/command/"
-        echo "  ✓ $file"
-    done
-    echo ""
-fi
+remove_legacy_commands
 
 echo -e "${GREEN}✅ Installation complete!${NC}"
 echo ""
-echo -e "${BLUE}Usage:${NC}"
-echo "  opencode command <command-name>   # Start a command session"
+echo -e "${BLUE}Usage in Opencode:${NC}"
+echo "  Mention a skill with @ in your prompt, or pick one from /skills."
 echo ""
 echo -e "${BLUE}Examples:${NC}"
-echo "  opencode command local-code-review"
-echo "  opencode command commit-message"
-echo "  opencode command gh-pr-code-review 123"
+echo "  @local-code-review"
+echo "  @commit-message"
+echo "  @gh-pr-code-review 123"
 echo ""
-echo -e "${BLUE}For more information, visit:${NC} https://opencode.ai/"
+echo -e "${BLUE}For more information, visit:${NC} https://opencode.ai/docs/skills/"
+echo ""

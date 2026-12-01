@@ -1,6 +1,7 @@
 ---
-description: "Draft a commit message"
-agent: build
+name: commit-message
+description: Draft a structured commit message for all uncommitted changes, auto-detecting project type (React, Rails, or generic).
+disable-model-invocation: true
 ---
 
 # Commit message draft

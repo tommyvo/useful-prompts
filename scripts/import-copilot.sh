@@ -16,7 +16,7 @@ SOURCE_DIR="$HOME/Library/Application Support/Code/User/prompts"
 COPILOT_PROMPTS_DIR="$REPO_ROOT/Github Copilot/Prompt Files"
 CURSOR_SKILLS_DIR="$REPO_ROOT/Cursor/Skills"
 CLAUDE_SKILLS_DIR="$REPO_ROOT/Claude Code/Skills"
-OPENCODE_COMMAND_DIR="$REPO_ROOT/opencode/command"
+OPENCODE_SKILLS_DIR="$REPO_ROOT/opencode/skills"
 
 import_banner "GitHub Copilot Prompts Importer"
 
@@ -39,7 +39,7 @@ while IFS= read -r -d '' file; do
         else
             changed_prompts+=("$name")
         fi
-    elif [ -f "$CURSOR_SKILLS_DIR/$name/SKILL.md" ] || [ -f "$CLAUDE_SKILLS_DIR/$name/SKILL.md" ] || [ -f "$OPENCODE_COMMAND_DIR/$name.md" ]; then
+    elif [ -f "$CURSOR_SKILLS_DIR/$name/SKILL.md" ] || [ -f "$CLAUDE_SKILLS_DIR/$name/SKILL.md" ] || [ -f "$OPENCODE_SKILLS_DIR/$name/SKILL.md" ]; then
         # Canonical Copilot prompt file is missing, but a ported copy
         # already exists on another platform (possibly hand-diverged) —
         # treat as changed so it isn't silently overwritten.
@@ -78,7 +78,7 @@ echo -e "${BLUE}Prompt files will be written to:${NC}"
 echo "  • Github Copilot/Prompt Files/<name>.prompt.md   (canonical copy)"
 echo "  • Cursor/Skills/<name>/SKILL.md        (generated)"
 echo "  • Claude Code/Skills/<name>/SKILL.md   (generated)"
-echo "  • opencode/command/<name>.md           (generated)"
+echo "  • opencode/skills/<name>/SKILL.md      (generated)"
 echo ""
 confirm_proceed || {
     echo -e "${RED}Import cancelled.${NC}"
@@ -104,7 +104,7 @@ import_prompt() {
 
     write_skill_md "$CURSOR_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
     write_skill_md "$CLAUDE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
-    write_flat_prompt "$OPENCODE_COMMAND_DIR/$name.md" "$description" "build" "$tmpbody"
+    write_skill_md "$OPENCODE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
 
     echo "  ✓ $name (prompt file)"
 }

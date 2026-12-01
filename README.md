@@ -30,39 +30,39 @@ This repo maintains four parallel copies of the same prompt library, one per pla
 | [`Github Copilot/`](./Github%20Copilot/) | GitHub Copilot (VS Code) | `.prompt.md`, `.instructions.md` |
 | [`Cursor/`](./Cursor/) | Cursor | `SKILL.md` under `Cursor/Skills/<name>/` |
 | [`Claude Code/`](./Claude%20Code/) | Claude Code | `SKILL.md` under `Claude Code/Skills/<name>/` |
-| [`opencode/`](./opencode/) | Opencode | `.md` under `opencode/command/` |
+| [`opencode/`](./opencode/) | Opencode | `SKILL.md` under `opencode/skills/<name>/` |
 
 Content is kept identical across all four; only the frontmatter and, occasionally, tool-specific instructions (e.g. how to fetch a PR diff) differ. See [AGENTS.md](./AGENTS.md) for the exact conversion rules.
 
-### 📝 Prompts / Skills / Commands
+### 📝 Prompts / Skills
 
 Pre-built prompts for common development tasks, available on every platform:
 
 | Prompt | Description | Copilot | Cursor | Claude Code | Opencode |
 | --- | --- | --- | --- | --- | --- |
-| local-code-review | Comprehensive local code review with security analysis | [Prompt File](<./Github Copilot/Prompt Files/local-code-review.prompt.md>) | [Skill](<./Cursor/Skills/local-code-review/SKILL.md>) | [Skill](<./Claude Code/Skills/local-code-review/SKILL.md>) | [Command](./opencode/command/local-code-review.md) |
-| commit-message | Generate standardized commit messages for React/Rails projects | [Prompt File](<./Github Copilot/Prompt Files/commit-message.prompt.md>) | [Skill](<./Cursor/Skills/commit-message/SKILL.md>) | [Skill](<./Claude Code/Skills/commit-message/SKILL.md>) | [Command](./opencode/command/commit-message.md) |
-| rails-review-checklist | Focused second-pass review of uncommitted Ruby/Rails changes against a Ruby smells, Rails antipatterns, and testing checklist | [Prompt File](<./Github Copilot/Prompt Files/rails-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/rails-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/rails-review-checklist/SKILL.md>) | [Command](./opencode/command/rails-review-checklist.md) |
-| gh-pr-rails-review-checklist | Focused second-pass review of a GitHub PR's Ruby/Rails changes against the Ruby smells, Rails antipatterns, and testing checklist | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-rails-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-rails-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-rails-review-checklist/SKILL.md>) | [Command](./opencode/command/gh-pr-rails-review-checklist.md) |
-| react-review-checklist | Focused second-pass review of uncommitted JavaScript/TypeScript changes against a TypeScript, React, Next.js, and testing checklist | [Prompt File](<./Github Copilot/Prompt Files/react-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/react-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/react-review-checklist/SKILL.md>) | [Command](./opencode/command/react-review-checklist.md) |
-| gh-pr-react-review-checklist | Focused second-pass review of a GitHub PR's JavaScript/TypeScript changes against the TypeScript, React, Next.js, and testing checklist | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-react-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-react-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-react-review-checklist/SKILL.md>) | [Command](./opencode/command/gh-pr-react-review-checklist.md) |
-| security-review-checklist | Deep security review of uncommitted changes: secrets, application (OWASP/business logic), auth and sessions, client-side, data isolation, messaging/webhooks/jobs, resource exhaustion, AI/LLM, supply chain, Terraform/Atmos on AWS, CI/CD, and optional SOC 2/GDPR; source-verified findings, Needs Validation leads, and Hardening Notes; suggests scanners | [Prompt File](<./Github Copilot/Prompt Files/security-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/security-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/security-review-checklist/SKILL.md>) | [Command](./opencode/command/security-review-checklist.md) |
-| gh-pr-security-review-checklist | Deep security review of a GitHub PR against the same checklists, using the `gh` CLI | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-security-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-security-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-security-review-checklist/SKILL.md>) | [Command](./opencode/command/gh-pr-security-review-checklist.md) |
-| gh-pr-code-review | Review a GitHub PR using the `gh` CLI with unified diff suggestions | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-code-review.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-code-review/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-code-review/SKILL.md>) | [Command](./opencode/command/gh-pr-code-review.md) |
-| address-pr-comments | Find, fix, and resolve unresolved GitHub PR review comments via the `gh` CLI only, then run `local-code-review` if code changed | [Prompt File](<./Github Copilot/Prompt Files/address-pr-comments.prompt.md>) | [Skill](<./Cursor/Skills/address-pr-comments/SKILL.md>) | [Skill](<./Claude Code/Skills/address-pr-comments/SKILL.md>) | [Command](./opencode/command/address-pr-comments.md) |
-| rails-controller-docs | Generate comprehensive Rails controller documentation | [Prompt File](<./Github Copilot/Prompt Files/rails-controller-docs.prompt.md>) | [Skill](<./Cursor/Skills/rails-controller-docs/SKILL.md>) | [Skill](<./Claude Code/Skills/rails-controller-docs/SKILL.md>) | [Command](./opencode/command/rails-controller-docs.md) |
-| create-readme | Create well-structured README files for projects | [Prompt File](<./Github Copilot/Prompt Files/create-readme.prompt.md>) | [Skill](<./Cursor/Skills/create-readme/SKILL.md>) | [Skill](<./Claude Code/Skills/create-readme/SKILL.md>) | [Command](./opencode/command/create-readme.md) |
-| standup-update | Generate Slack standup updates from a work log markdown file | [Prompt File](<./Github Copilot/Prompt Files/standup-update.prompt.md>) | [Skill](<./Cursor/Skills/standup-update/SKILL.md>) | [Skill](<./Claude Code/Skills/standup-update/SKILL.md>) | [Command](./opencode/command/standup-update.md) |
-| generate-gitignore | Generate a comprehensive `.gitignore` at the project root | [Prompt File](<./Github Copilot/Prompt Files/generate-gitignore.prompt.md>) | [Skill](<./Cursor/Skills/generate-gitignore/SKILL.md>) | [Skill](<./Claude Code/Skills/generate-gitignore/SKILL.md>) | [Command](./opencode/command/generate-gitignore.md) |
-| linear-implementation-subtickets | Investigate a Linear issue across the API and UI repos, design a shared contract, then create `[API]` / `[UI]` coding-agent subtickets | [Prompt File](<./Github Copilot/Prompt Files/linear-implementation-subtickets.prompt.md>) | [Skill](<./Cursor/Skills/linear-implementation-subtickets/SKILL.md>) | [Skill](<./Claude Code/Skills/linear-implementation-subtickets/SKILL.md>) | [Command](./opencode/command/linear-implementation-subtickets.md) |
+| local-code-review | Comprehensive local code review with security analysis | [Prompt File](<./Github Copilot/Prompt Files/local-code-review.prompt.md>) | [Skill](<./Cursor/Skills/local-code-review/SKILL.md>) | [Skill](<./Claude Code/Skills/local-code-review/SKILL.md>) | [Skill](./opencode/skills/local-code-review/SKILL.md) |
+| commit-message | Generate standardized commit messages for React/Rails projects | [Prompt File](<./Github Copilot/Prompt Files/commit-message.prompt.md>) | [Skill](<./Cursor/Skills/commit-message/SKILL.md>) | [Skill](<./Claude Code/Skills/commit-message/SKILL.md>) | [Skill](./opencode/skills/commit-message/SKILL.md) |
+| rails-review-checklist | Focused second-pass review of uncommitted Ruby/Rails changes against a Ruby smells, Rails antipatterns, and testing checklist | [Prompt File](<./Github Copilot/Prompt Files/rails-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/rails-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/rails-review-checklist/SKILL.md>) | [Skill](./opencode/skills/rails-review-checklist/SKILL.md) |
+| gh-pr-rails-review-checklist | Focused second-pass review of a GitHub PR's Ruby/Rails changes against the Ruby smells, Rails antipatterns, and testing checklist | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-rails-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-rails-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-rails-review-checklist/SKILL.md>) | [Skill](./opencode/skills/gh-pr-rails-review-checklist/SKILL.md) |
+| react-review-checklist | Focused second-pass review of uncommitted JavaScript/TypeScript changes against a TypeScript, React, Next.js, and testing checklist | [Prompt File](<./Github Copilot/Prompt Files/react-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/react-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/react-review-checklist/SKILL.md>) | [Skill](./opencode/skills/react-review-checklist/SKILL.md) |
+| gh-pr-react-review-checklist | Focused second-pass review of a GitHub PR's JavaScript/TypeScript changes against the TypeScript, React, Next.js, and testing checklist | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-react-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-react-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-react-review-checklist/SKILL.md>) | [Skill](./opencode/skills/gh-pr-react-review-checklist/SKILL.md) |
+| security-review-checklist | Deep security review of uncommitted changes: secrets, application (OWASP/business logic), auth and sessions, client-side, data isolation, messaging/webhooks/jobs, resource exhaustion, AI/LLM, supply chain, Terraform/Atmos on AWS, CI/CD, and optional SOC 2/GDPR; source-verified findings, Needs Validation leads, and Hardening Notes; suggests scanners | [Prompt File](<./Github Copilot/Prompt Files/security-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/security-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/security-review-checklist/SKILL.md>) | [Skill](./opencode/skills/security-review-checklist/SKILL.md) |
+| gh-pr-security-review-checklist | Deep security review of a GitHub PR against the same checklists, using the `gh` CLI | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-security-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-security-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-security-review-checklist/SKILL.md>) | [Skill](./opencode/skills/gh-pr-security-review-checklist/SKILL.md) |
+| gh-pr-code-review | Review a GitHub PR using the `gh` CLI with unified diff suggestions | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-code-review.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-code-review/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-code-review/SKILL.md>) | [Skill](./opencode/skills/gh-pr-code-review/SKILL.md) |
+| address-pr-comments | Find, fix, and resolve unresolved GitHub PR review comments via the `gh` CLI only, then run `local-code-review` if code changed | [Prompt File](<./Github Copilot/Prompt Files/address-pr-comments.prompt.md>) | [Skill](<./Cursor/Skills/address-pr-comments/SKILL.md>) | [Skill](<./Claude Code/Skills/address-pr-comments/SKILL.md>) | [Skill](./opencode/skills/address-pr-comments/SKILL.md) |
+| rails-controller-docs | Generate comprehensive Rails controller documentation | [Prompt File](<./Github Copilot/Prompt Files/rails-controller-docs.prompt.md>) | [Skill](<./Cursor/Skills/rails-controller-docs/SKILL.md>) | [Skill](<./Claude Code/Skills/rails-controller-docs/SKILL.md>) | [Skill](./opencode/skills/rails-controller-docs/SKILL.md) |
+| create-readme | Create well-structured README files for projects | [Prompt File](<./Github Copilot/Prompt Files/create-readme.prompt.md>) | [Skill](<./Cursor/Skills/create-readme/SKILL.md>) | [Skill](<./Claude Code/Skills/create-readme/SKILL.md>) | [Skill](./opencode/skills/create-readme/SKILL.md) |
+| standup-update | Generate Slack standup updates from a work log markdown file | [Prompt File](<./Github Copilot/Prompt Files/standup-update.prompt.md>) | [Skill](<./Cursor/Skills/standup-update/SKILL.md>) | [Skill](<./Claude Code/Skills/standup-update/SKILL.md>) | [Skill](./opencode/skills/standup-update/SKILL.md) |
+| generate-gitignore | Generate a comprehensive `.gitignore` at the project root | [Prompt File](<./Github Copilot/Prompt Files/generate-gitignore.prompt.md>) | [Skill](<./Cursor/Skills/generate-gitignore/SKILL.md>) | [Skill](<./Claude Code/Skills/generate-gitignore/SKILL.md>) | [Skill](./opencode/skills/generate-gitignore/SKILL.md) |
+| linear-implementation-subtickets | Investigate a Linear issue across the API and UI repos, design a shared contract, then create `[API]` / `[UI]` coding-agent subtickets | [Prompt File](<./Github Copilot/Prompt Files/linear-implementation-subtickets.prompt.md>) | [Skill](<./Cursor/Skills/linear-implementation-subtickets/SKILL.md>) | [Skill](<./Claude Code/Skills/linear-implementation-subtickets/SKILL.md>) | [Skill](./opencode/skills/linear-implementation-subtickets/SKILL.md) |
 
-> Note: `local-code-review` and `gh-pr-code-review` end with an optional "Suggested Follow-ups" line that recommends the matching checklist skill when a non-trivial change is reviewed: `rails-review-checklist` / `gh-pr-rails-review-checklist` for Ruby/Rails, `react-review-checklist` / `gh-pr-react-review-checklist` for JavaScript/TypeScript, React, and Next.js, and `security-review-checklist` / `gh-pr-security-review-checklist` for security-sensitive changes (including small ones). The security checklists apply SOC 2 / GDPR items only when asked (e.g. `/security-review-checklist soc2 gdpr`) or when the project's AGENTS.md/CLAUDE.md has a `Compliance:` line,. The code reviews only suggest these checklists, never run them.
+> Note: `local-code-review` and `gh-pr-code-review` end with an optional "Suggested Follow-ups" line that recommends the matching checklist skill when a non-trivial change is reviewed: `rails-review-checklist` / `gh-pr-rails-review-checklist` for Ruby/Rails, `react-review-checklist` / `gh-pr-react-review-checklist` for JavaScript/TypeScript, React, and Next.js, and `security-review-checklist` / `gh-pr-security-review-checklist` for security-sensitive changes (including small ones). The security checklists apply SOC 2 / GDPR items only when asked (e.g. `/security-review-checklist soc2 gdpr`, or `@security-review-checklist soc2 gdpr` in Opencode) or when the project's AGENTS.md/CLAUDE.md has a `Compliance:` line. The code reviews only suggest these checklists, never run them.
 
 > Note: the security checklists only suggest scanners, never run them. Every finding must name a trust boundary and a concrete result checked against the source (committed secrets and infrastructure/compliance posture gaps always count). A lead that hinges on something the repo can't show, such as proxy, IdP, or AWS account settings, goes under "Needs Validation" without a priority, and defense-in-depth gaps go under "Hardening Notes".
 
 > Note: the review and checklist skills split large reviews (more than 15 files or 800 changed lines, or when you ask) across parallel subagents, one per review topic or checklist section, and merge the results into one report. They fall back to a normal single-pass review when the platform has no subagent support or a subagent fails. The security checklists also add a "Wildcard" subagent for issues no checklist names, and, even in single-pass reviews, hand every 🟣/🔴 finding to a fresh verifier subagent that tries to refute it before it is reported. Say "no subagents" to force a single pass with no subagents at all.
 
-> Note: the local code review skill is named `local-code-review` (folder/file and slash command) on all four platforms, including Claude Code, to avoid clashing with Claude Code's own `/code-review` review tooling.
+> Note: the local code review skill is named `local-code-review` (folder/file and invocation name) on all four platforms, including Claude Code, to avoid clashing with Claude Code's own `/code-review` review tooling.
 
 Deprecated prompts (kept for reference, not removed) live in [`Github Copilot/Prompt Files/deprecated/`](<./Github Copilot/Prompt Files/deprecated/>). Retired chat modes and agents (Beast Mode 3.1, Principal Engineer) live in a top-level [`deprecated/`](<./deprecated/>) tree that mirrors the original paths; the install and import scripts no longer handle chat modes or agents.
 
@@ -126,7 +126,7 @@ git add .
 # Copilot:    "Follow instructions in local-code-review.prompt.md"
 # Cursor:     /local-code-review
 # Claude Code: /local-code-review
-# Opencode:   opencode command local-code-review
+# Opencode:   @local-code-review
 ```
 
 The AI will:
@@ -144,7 +144,7 @@ git add .
 
 # Copilot:    "Follow instructions in commit-message.prompt.md"
 # Cursor / Claude Code: /commit-message
-# Opencode:   opencode command commit-message
+# Opencode:   @commit-message
 ```
 
 The AI will:
@@ -159,7 +159,7 @@ The AI will:
 ```bash
 # Copilot:    "Follow instructions in gh-pr-code-review.prompt.md"
 # Cursor / Claude Code: /gh-pr-code-review
-# Opencode:   opencode command gh-pr-code-review 123
+# Opencode:   @gh-pr-code-review 123
 ```
 
 The AI will:
@@ -173,7 +173,7 @@ The AI will:
 
 ```bash
 # Cursor / Claude Code: /address-pr-comments
-# Opencode:   opencode command address-pr-comments 123
+# Opencode:   @address-pr-comments 123
 ```
 
 The AI will:
@@ -275,11 +275,7 @@ Once installed, invoke them as slash commands in Claude Code:
 | `/generate-gitignore` | Generate a comprehensive .gitignore at project root |
 | `/linear-implementation-subtickets` | Split a Linear issue into `[API]` / `[UI]` coding-agent subtickets |
 
-### Using with Opencode
-
-Pre-converted Opencode versions of all prompts are available in the `opencode/` directory. These files use Opencode's frontmatter syntax (`agent: build`) and include support for `{$ARGUMENTS}` where applicable.
-
-#### Quick Installation
+### Installing for Opencode
 
 ```bash
 ./scripts/install-opencode.sh
@@ -287,64 +283,41 @@ Pre-converted Opencode versions of all prompts are available in the `opencode/` 
 
 The script will:
 
-- Show you what will be installed (commands)
-- Preserve your existing Opencode config file
-- Install all commands to `~/.config/opencode/`
-- The installer distinguishes between files that will be ADDED (new) and files that will be MODIFIED/OVERWRITTEN (existing with same name).
-- The confirmation prompt defaults to Yes; pressing Enter will proceed with installation.
+- Copy all skills from `opencode/skills/` to `~/.config/opencode/skills/`
+- Show which skills will be ADDED (new) and which will be MODIFIED/OVERWRITTEN (existing)
+- The confirmation prompt defaults to Yes; pressing Enter will proceed with installation
+- Offer to delete command files in `~/.config/opencode/command/` (or `commands/`) that share a name with one of these skills, left over from when this repo shipped Opencode commands. This prompt defaults to No. Other command files are not touched
+- Leave your Opencode config file alone
 
-#### Manual Installation
+Once installed, [skills](https://opencode.ai/docs/skills/) are not slash commands. Mention one with `@` in your prompt, or pick it from `/skills`, and put any arguments in the same message:
 
-**Commands** (task automation, equivalent to Copilot's prompt files):
-
-```bash
-# Copy all commands to Opencode config
-cp opencode/command/*.md ~/.config/opencode/command/
-
-# Or copy individually
-cp opencode/command/local-code-review.md ~/.config/opencode/command/
-cp opencode/command/gh-pr-code-review.md ~/.config/opencode/command/
+```text
+@local-code-review
+@gh-pr-code-review 123
+@security-review-checklist soc2 gdpr
+@rails-controller-docs app/controllers/users_controller.rb
 ```
 
-#### Usage in Opencode
+Every skill sets `disable-model-invocation: true`, which keeps it out of the skill list Opencode shows the model. It is not a block: the model can still load a skill whose name it knows.
 
-```bash
-# Run a command with no arguments
-opencode command local-code-review
-
-# Run a command with arguments (e.g., PR number for review)
-opencode command gh-pr-code-review 123
-```
-
-#### Key Differences from GitHub Copilot
-
-**Frontmatter:**
-
-- GitHub Copilot prompt files: `agent: agent` (task automation frontmatter key is `agent`, not `mode`)
-- Opencode commands: `agent: build` (autonomous execution)
-
-**Arguments:**
-
-- Opencode commands support `{$ARGUMENTS}` for passing parameters (e.g., PR numbers, file paths). `{$ARGUMENTS}` is interpolated in the prompt at runtime.
-- Example: `opencode command gh-pr-code-review 42` passes `42` as `{$ARGUMENTS}`
-
-For more details, see the [Opencode documentation](https://opencode.ai/docs/) and [opencode/README.md](./opencode/README.md).
+> [!NOTE]
+> Opencode also reads `~/.claude/skills/`. If you have run `install-claude.sh`, the Claude Code copies show up in Opencode too. For skills with the same name, the copy in `~/.config/opencode/skills/` takes precedence.
 
 ## Importing New Skills
 
-If you've written a new skill/prompt/command directly in one tool's global config (e.g. dropped a new `SKILL.md` in `~/.claude/skills/` or created a Copilot prompt file in VS Code) and want to bring it into this repo, use the matching import script instead of manually copying files around:
+If you've written a new skill or prompt directly in one tool's global config (e.g. dropped a new `SKILL.md` in `~/.claude/skills/` or created a Copilot prompt file in VS Code) and want to bring it into this repo, use the matching import script instead of manually copying files around:
 
 ```bash
 ./scripts/import-claude.sh    # ~/.claude/skills/                                   -> Claude Code/Skills/
 ./scripts/import-cursor.sh     # ~/.cursor/skills/                                   -> Cursor/Skills/
                                 # ~/.cursor/rules/                                    -> Cursor/rules/ (Cursor-only, no porting)
 ./scripts/import-copilot.sh    # ~/Library/Application Support/Code/User/prompts    -> Github Copilot/Prompt Files/
-./scripts/import-opencode.sh   # ~/.config/opencode/command                         -> opencode/command/
+./scripts/import-opencode.sh   # ~/.config/opencode/skills/                          -> opencode/skills/
 ```
 
 Each script:
 
-- Scans the corresponding global config directory for skills/prompts/commands that don't yet exist in this repo
+- Scans the corresponding global config directory for skills/prompts that don't yet exist in this repo
 - Shows what's new (and what's already tracked, so you can spot local edits worth reconciling by hand) before doing anything
 - Copies the new item into its canonical home directory for that platform
 - Auto-generates best-effort ports to the other platforms (frontmatter translated, body copied as-is)
@@ -384,7 +357,7 @@ Key safety guidelines:
 - **[GitHub Copilot - Prompt Files](https://code.visualstudio.com/docs/copilot/customization/prompt-files)** - Official VS Code documentation
 - **[Cursor - Commands](https://docs.cursor.com/)** - Cursor CLI/chat documentation
 - **[Claude Code - Skills](https://docs.claude.com/en/docs/claude-code)** - Claude Code documentation
-- **[Opencode Commands](https://opencode.ai/docs/commands/)** - Opencode CLI documentation
+- **[Opencode Skills](https://opencode.ai/docs/skills/)** - Opencode CLI documentation
 
 ## Acknowledgments
 

@@ -1,17 +1,21 @@
 ---
-description: "Address unresolved GitHub PR review comments"
-agent: build
+name: address-pr-comments
+description: >-
+  Find unresolved GitHub PR review comments via the gh CLI, address each one
+  (fix the code or, if a fix isn't appropriate, draft a reply and get user
+  approval before posting), then resolve the threads that were addressed.
+  Use when the user asks to address, fix, or resolve PR/review comments, or
+  invokes @address-pr-comments.
+disable-model-invocation: true
 ---
 
 # Address PR Comments
 
 Use ONLY the `gh` CLI for every GitHub operation in this skill (fetching, replying, resolving). Do not use any GitHub MCP server or editor GitHub extension tools: they can't see private repos that `gh` can.
 
-**PR Number/URL:** {$ARGUMENTS}
-
 ## Step 1: Identify the PR
 
-- If a PR number/URL was provided above (not empty) or mentioned in the conversation, use it.
+- If a PR number/URL was mentioned in the conversation, use it.
   Otherwise resolve the current branch's PR:
 
 ```bash
@@ -76,7 +80,7 @@ any failures before proceeding.
 
 **This step is required whenever Step 3 changed any file.** Skip it only if Step 3 changed no files (every thread got a comment-only reply). Do not start Step 6 until this step is done.
 
-`local-code-review` can only be started by the user as a slash command, so it won't show up in your list of available skills and you can't invoke it as a tool. Instead, read its instructions from `~/.config/opencode/command/local-code-review.md` and follow them yourself, from its mandatory `git diff HEAD` first step through applying the appropriate fixes. If that file doesn't exist, review `git diff HEAD` yourself for correctness, security, clarity, reuse, and consistency, using its priority emojis (🟣 SHOULD FIX, 🔴 HIGH, 🟡 MEDIUM, 🟢 LOW).
+`local-code-review` is meant to be started only by the user (with `@local-code-review`), so it won't show up in your list of available skills. Don't try to load it as a skill. Instead, read its instructions from `~/.config/opencode/skills/local-code-review/SKILL.md` and follow them yourself, from its mandatory `git diff HEAD` first step through applying the appropriate fixes. If that file doesn't exist, review `git diff HEAD` yourself for correctness, security, clarity, reuse, and consistency, using its priority emojis (🟣 SHOULD FIX, 🔴 HIGH, 🟡 MEDIUM, 🟢 LOW).
 
 Output the review report in chat, fix any valid findings, and re-run the affected tests/lint from Step 4 before moving on.
 

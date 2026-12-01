@@ -1,6 +1,7 @@
 ---
-description: "Create a README.md file for the project"
-agent: build
+name: create-readme
+description: Create a comprehensive, well-structured README.md file for the project.
+disable-model-invocation: true
 ---
 
 ## Role

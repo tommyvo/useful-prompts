@@ -1,6 +1,7 @@
 ---
-description: "Generate a Slack standup update from a work log markdown file"
-agent: build
+name: standup-update
+description: Generate a formatted Slack standup update by summarizing entries from the last working day and today in a work log markdown file.
+disable-model-invocation: true
 ---
 
 # Standup Update Generator
@@ -13,7 +14,7 @@ Generate a formatted Slack standup update by summarizing entries from the last w
 **CRITICAL: DO NOT SKIP STEPS**
 
 1. **Locate the work log file**
-   - If a file path is provided by the user (via {$ARGUMENTS} or in the conversation), resolve it relative to the workspace root
+   - If a file path is provided by the user (in their message or earlier in the conversation), resolve it relative to the workspace root
    - Handle file paths with spaces correctly (e.g., `Work/Soraban/Work Log.md`)
    - If the file is not found, try searching the workspace for files matching the pattern
    - If no file path is provided, ask the user for the location of their work log markdown file
