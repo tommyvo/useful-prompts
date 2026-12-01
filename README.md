@@ -348,6 +348,7 @@ Each script:
 - Shows what's new (and what's already tracked, so you can spot local edits worth reconciling by hand) before doing anything
 - Copies the new item into its canonical home directory for that platform
 - Auto-generates best-effort ports to the other platforms (frontmatter translated, body copied as-is)
+- Reads each `description` with Ruby's YAML parser (so `ruby` must be on your `PATH`) and quotes it as needed in the generated files. The canonical copy is copied verbatim, so invalid frontmatter in a global file carries into it
 
 `import-cursor.sh` additionally imports Cursor rules (`~/.cursor/rules/*.mdc` -> `Cursor/rules/`). Rules are Cursor-only for now — there's no established equivalent format on the other three platforms yet, so no porting happens for them.
 - The confirmation prompt defaults to Yes; pressing Enter proceeds

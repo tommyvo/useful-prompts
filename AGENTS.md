@@ -47,6 +47,8 @@ The `import-*.sh` scripts (sharing helpers from `scripts/import-lib.sh`) go the 
 - `./scripts/import-copilot.sh` ← `~/Library/Application Support/Code/User/prompts`
 - `./scripts/import-opencode.sh` ← `~/.config/opencode/command/`
 
+The helpers read `description` with Ruby's YAML parser and quote it when writing (`yaml_quote` / `yaml_scalar` in `import-lib.sh`), so don't write frontmatter values with a bare `echo`. The canonical copy is `cp`'d verbatim and isn't validated. When hand-writing a `description` that contains double quotes, wrap it in single quotes and double any apostrophes.
+
 Auto-generated ports are a first draft only — always hand-review for tone and the platform-specific exceptions noted above, then update `README.md` and this file.
 
 ## See Also

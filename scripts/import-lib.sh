@@ -18,20 +18,61 @@ import_banner() {
     echo ""
 }
 
-# Pull the `description:` value out of a file's YAML frontmatter.
+# Print the decoded `description` from a file's YAML frontmatter, on one line.
+# Uses Ruby's YAML parser so quoted, escaped and multi-line values come back as
+# plain text that the writers below can safely quote again. The description
+# entry is parsed on its own, so an invalid line under another key doesn't
+# affect it. Warns if the frontmatter isn't valid YAML. If the entry itself
+# can't be parsed, takes the text on the `description:` line, minus one pair of
+# surrounding quotes.
 get_frontmatter_description() {
-    local file="$1"
-    awk '
-        NR==1 && $0=="---" { infm=1; next }
-        infm==1 && $0=="---" { exit }
-        infm==1 && $0 ~ /^description:/ {
-            sub(/^description:[[:space:]]*/, "")
-            gsub(/^"/, ""); gsub(/"$/, "")
-            gsub(/^\x27/, ""); gsub(/\x27$/, "")
-            print
-            exit
-        }
-    ' "$file"
+    ruby -ryaml -e '
+        path = ARGV[0]
+        lines = File.read(path, encoding: "bom|utf-8").lines.map(&:chomp)
+        exit unless lines[0] == "---"
+        close = lines.drop(1).index("---") or exit
+        block = lines[1, close]
+
+        start = block.index { |l| l.start_with?("description:") } or exit
+        entry = [block[start]] + block.drop(start + 1).take_while { |l| l.empty? || l.start_with?(" ", "\t") }
+
+        raw = entry[0].sub(/\Adescription:/, "").strip
+        raw = raw[/\A(["\x27])(.*)\1\z/, 2] || raw
+
+        begin
+          YAML.parse(block.join("\n"))
+        rescue Psych::Exception
+          warn "Warning: invalid YAML frontmatter in #{path}; check the imported description."
+        end
+
+        begin
+          value = YAML.safe_load(entry.join("\n"))["description"]
+        rescue Psych::Exception
+          value = nil
+        end
+        value = raw unless value.is_a?(String)
+
+        $stdout.write(value.gsub(/\s*\n\s*/, " ").strip)
+    ' "$1"
+}
+
+# Print a string as a single-quoted YAML scalar. Single quotes are doubled;
+# nothing else needs escaping. Control characters (including newlines) become
+# spaces.
+yaml_quote() {
+    local value="${1//[[:cntrl:]]/ }" q="'"
+    printf "'%s'" "${value//$q/$q$q}"
+}
+
+# Like yaml_quote, but leave ordinary sentences unquoted, which is how the
+# SKILL.md files in this repo are written. Anything doubtful gets quoted.
+yaml_scalar() {
+    local value="${1//[[:cntrl:]]/ }"
+    if [[ "$value" == [A-Za-z]*" "* && "$value" != *": "* && "$value" != *" #"* && "$value" != *[:\ ] ]]; then
+        printf '%s' "$value"
+    else
+        yaml_quote "$value"
+    fi
 }
 
 # Print the file's body, with the leading --- ... --- frontmatter block
@@ -53,7 +94,7 @@ write_skill_md() {
     {
         echo "---"
         echo "name: $name"
-        echo "description: $description"
+        printf 'description: %s\n' "$(yaml_scalar "$description")"
         echo "disable-model-invocation: true"
         echo "---"
         echo ""
@@ -67,7 +108,7 @@ write_flat_prompt() {
     mkdir -p "$(dirname "$target_file")"
     {
         echo "---"
-        echo "description: \"$description\""
+        printf 'description: %s\n' "$(yaml_quote "$description")"
         echo "agent: $agent_value"
         echo "---"
         echo ""

@@ -1,5 +1,5 @@
 ---
-description: "Turn one or two commit SHAs from soraban-api and soraban-react-app into a customer-facing Slack change log entry for a nontechnical audience. Use when the user gives a SHA (or a SHA per repo) and asks for a change log, release note, Slack changelog post, or "what should I tell the team about this change"."
+description: 'Turn one or two commit SHAs from soraban-api and soraban-react-app into a customer-facing Slack change log entry for a nontechnical audience. Use when the user gives a SHA (or a SHA per repo) and asks for a change log, release note, Slack changelog post, or "what should I tell the team about this change".'
 agent: build
 ---
 
