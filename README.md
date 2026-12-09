@@ -49,7 +49,7 @@ Pre-built prompts for common development tasks, available on every platform:
 | security-review-checklist | Deep security review of uncommitted changes: secrets, application (OWASP/business logic), auth and sessions, client-side, data isolation, messaging/webhooks/jobs, resource exhaustion, AI/LLM, supply chain, Terraform/Atmos on AWS, CI/CD, and optional SOC 2/GDPR; source-verified findings, Needs Validation leads, and Hardening Notes; suggests scanners | [Prompt File](<./Github Copilot/Prompt Files/security-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/security-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/security-review-checklist/SKILL.md>) | [Skill](./opencode/skills/security-review-checklist/SKILL.md) |
 | gh-pr-security-review-checklist | Deep security review of a GitHub PR against the same checklists, using the `gh` CLI | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-security-review-checklist.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-security-review-checklist/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-security-review-checklist/SKILL.md>) | [Skill](./opencode/skills/gh-pr-security-review-checklist/SKILL.md) |
 | gh-pr-code-review | Review a GitHub PR using the `gh` CLI with unified diff suggestions | [Prompt File](<./Github Copilot/Prompt Files/gh-pr-code-review.prompt.md>) | [Skill](<./Cursor/Skills/gh-pr-code-review/SKILL.md>) | [Skill](<./Claude Code/Skills/gh-pr-code-review/SKILL.md>) | [Skill](./opencode/skills/gh-pr-code-review/SKILL.md) |
-| address-pr-comments | Find, fix, and resolve unresolved GitHub PR review comments via the `gh` CLI only, then run `local-code-review` if code changed | [Prompt File](<./Github Copilot/Prompt Files/address-pr-comments.prompt.md>) | [Skill](<./Cursor/Skills/address-pr-comments/SKILL.md>) | [Skill](<./Claude Code/Skills/address-pr-comments/SKILL.md>) | [Skill](./opencode/skills/address-pr-comments/SKILL.md) |
+| address-pr-comments | Fix or reply to unresolved GitHub PR review comments via the `gh` CLI only, run `local-code-review` if code changed, then resolve every thread (posts without asking) | [Prompt File](<./Github Copilot/Prompt Files/address-pr-comments.prompt.md>) | [Skill](<./Cursor/Skills/address-pr-comments/SKILL.md>) | [Skill](<./Claude Code/Skills/address-pr-comments/SKILL.md>) | [Skill](./opencode/skills/address-pr-comments/SKILL.md) |
 | rails-controller-docs | Generate comprehensive Rails controller documentation | [Prompt File](<./Github Copilot/Prompt Files/rails-controller-docs.prompt.md>) | [Skill](<./Cursor/Skills/rails-controller-docs/SKILL.md>) | [Skill](<./Claude Code/Skills/rails-controller-docs/SKILL.md>) | [Skill](./opencode/skills/rails-controller-docs/SKILL.md) |
 | create-readme | Create well-structured README files for projects | [Prompt File](<./Github Copilot/Prompt Files/create-readme.prompt.md>) | [Skill](<./Cursor/Skills/create-readme/SKILL.md>) | [Skill](<./Claude Code/Skills/create-readme/SKILL.md>) | [Skill](./opencode/skills/create-readme/SKILL.md) |
 | standup-update | Generate Slack standup updates from a work log markdown file | [Prompt File](<./Github Copilot/Prompt Files/standup-update.prompt.md>) | [Skill](<./Cursor/Skills/standup-update/SKILL.md>) | [Skill](<./Claude Code/Skills/standup-update/SKILL.md>) | [Skill](./opencode/skills/standup-update/SKILL.md) |
@@ -179,8 +179,9 @@ The AI will:
 The AI will:
 
 - Fetch unresolved review threads via the GitHub GraphQL API
-- Fix each one in-scope or draft a reply for you to approve
-- Resolve fixed threads and post approved replies
+- Fix each one that's valid and in scope, or write a reply explaining why not
+- Run `local-code-review` on the changes if any code changed
+- Post the replies and resolve every thread **without asking for approval**, then check that none are left unresolved
 
 ## Configuration
 

@@ -55,7 +55,7 @@ Every current prompt file in this repo uses `agent: agent` (autonomous execution
 - `local-code-review.prompt.md` - Runs `git diff HEAD`, generates priority-coded review (🟣🔴🟡🟢), auto-applies appropriate fixes
 - `commit-message.prompt.md` - Auto-detects React/Rails/Generic project, generates structured commit message
 - `gh-pr-code-review.prompt.md` - Fetches PR data via the `gh` CLI (not `gh pr diff`, which crashes VS Code), provides unified diff suggestions
-- `address-pr-comments.prompt.md` - Uses ONLY the `gh` CLI (+ GitHub GraphQL API via `gh api`) to find, fix, and resolve unresolved PR review threads
+- `address-pr-comments.prompt.md` - Uses ONLY the `gh` CLI (+ GitHub GraphQL API via `gh api`) to fix or reply to unresolved PR review threads and resolve all of them
 
 ### 2. Instructions (`Github Copilot/Instructions/*.instructions.md`) - Auto-Applied Context
 Language/framework-specific guidelines that automatically activate when editing matching files. GitHub Copilot only — there is no Cursor/Claude Code/Opencode equivalent in this repo.
@@ -204,11 +204,12 @@ Detailed guidance with numbered steps
 **Address PR Comments Pattern (`address-pr-comments.prompt.md`):**
 - Resolve the PR (from an argument or the current branch via `gh pr view`)
 - Fetch unresolved review threads via `gh api graphql` (the REST API doesn't expose resolution state)
-- Per thread: fix in-scope issues directly, or draft a reply for out-of-scope/disagreed concerns — **never post a reply without user approval**
+- Per thread: fix in-scope issues directly, or write a reply for out-of-scope/disagreed concerns. Invoking the skill is the approval to post: replies are posted and **every** thread is resolved without asking (the skill asks first only if the model loaded it unprompted)
+- A "Definition of done" section and a persistent todo list keep the agent from stopping after the `local-code-review` report
 - Run tests/lint before resolving anything, then run `local-code-review` on the changes if (and only if) code was changed
 - `local-code-review` has `disable-model-invocation: true` (and Copilot prompt files can't be invoked as tools), so the agent can't call it directly: Step 5 tells it to read the installed `local-code-review` file by its per-platform path and follow it, with a fallback inline review
-- Resolve fixed threads via a GraphQL `resolveReviewThread` mutation; post approved replies via the REST replies endpoint
-- Read-only until the fix/reply step — no PR mutation happens without a decision per thread
+- Post replies via the REST replies endpoint and resolve threads via a GraphQL `resolveReviewThread` mutation
+- Re-query (paginated) at the end to confirm no unresolved threads remain
 
 **Gitignore Generation Pattern (`generate-gitignore.prompt.md`):**
 - Check if `.gitignore` exists before overwriting
@@ -260,7 +261,7 @@ Detailed guidance with numbered steps
 - **No Build Commands**: This is a reference library - no `npm`, `bundle`, or test commands exist
 - **Context Window**: Instructions (`.instructions.md`) auto-apply and consume context space - use judiciously; they exist only for GitHub Copilot
 - **Git Integration**: Many prompts assume git repository context
-- **Read-only Operations**: `gh-pr-code-review` uses ONLY read-only `gh` commands; `address-pr-comments` fixes code and posts replies/resolutions, but only after per-thread user approval for anything it decides not to fix
+- **Read-only Operations**: `gh-pr-code-review` uses ONLY read-only `gh` commands; `address-pr-comments` fixes code, posts replies, and resolves every thread without asking for approval
 - **Autonomous Execution**: `agent: agent` (Copilot) prompts should solve problems completely before returning control.
 - **Todo Lists**: Use markdown checklist format for tracking multi-step tasks
 - **Deprecation**: Move deprecated files to `deprecated/` subfolder, don't delete them
