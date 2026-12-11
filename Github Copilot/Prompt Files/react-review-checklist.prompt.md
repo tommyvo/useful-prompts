@@ -7,7 +7,7 @@ agent: agent
 
 ## Goal
 
-Provide a focused second-pass report for uncommitted JavaScript/TypeScript, React, and Next.js changes, checking them against the checklists below. This complements `local-code-review` (general correctness, security, clarity); it does not repeat that review. The report lists checklist items the developer should address.
+Provide a focused second-pass report for uncommitted JavaScript/TypeScript, React, and Next.js changes, checking them against the checklists below. This complements `local-code-review` (general correctness, security, clarity); it does not repeat that review. The report lists checklist items to address, and those rated 🟡 MEDIUM or higher are then fixed automatically.
 
 ## CRITICAL: MANDATORY FIRST STEP
 
@@ -32,10 +32,11 @@ Follow these steps IN ORDER. DO NOT skip any step:
    - **Next.js** - apply only if `next` is a dependency in `package.json` (read it). Note the Next.js major version: caching and rendering defaults differ between versions, so judge caching items against the version the project uses. Apply App Router items to files under `app/`; for files under `pages/`, apply only the router-agnostic items.
 4. **STEP 4 - Choose Review Mode:** Check the size of the diff with `git diff HEAD --shortstat`. If it touches more than 15 files or more than 800 changed lines, or the user asked for subagents, use **parallel subagents** as described in **Large Reviews: Parallel Subagents** below. Otherwise, or if the user asked not to use subagents, review it yourself in a single pass.
 5. **STEP 5 - Generate The Report:** Review the changes against the applicable checklists and generate the report in markdown format. Only report items that actually appear in the diff. Rate each finding in terms of priority using the emoji system. Do not save the report in the filesystem. You should only output to chat.
+6. **STEP 6 - Apply Fixes:** After outputting the report, automatically fix every finding rated 🟡 MEDIUM or higher (🟣, 🔴, 🟡). Before editing, create a todo list of the fixes so the user can track progress. Do not apply 🟢 LOW suggestions. Skip a fix if it is unrelated to the changes being made or would require a significant architectural decision. List every 🟡-or-higher finding you skipped and explain why.
 
 ## Instructions
 
-1. This skill is report-only. Do NOT modify any files. The developer can run `local-code-review` if they want fixes applied.
+1. Do NOT modify any files until the report is output; after that, edit only what STEP 6 calls for.
 2. Only review the lines that changed (and the code they directly affect). Do not audit pre-existing code that the diff did not touch.
 3. You can read files in the current directory if you need more context (for example, `package.json`, `tsconfig.json`, or an existing test for the component).
 4. When you give suggestions, please provide concrete example(s).

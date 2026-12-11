@@ -164,7 +164,7 @@ Detailed guidance with numbered steps
 
 **Review Checklist Pattern (`rails-review-checklist.prompt.md` / Cursor+Claude Code `rails-review-checklist` / `opencode/skills/rails-review-checklist/SKILL.md`):**
 - Focused second pass alongside `local-code-review`: **ALWAYS** start with `git diff HEAD`, then check the changes against a "Ruby (any)" checklist and a "Rails" checklist
-- Report-only (never modifies files); exits with a one-line note if the diff has no Ruby/Rails files
+- Local variant auto-fixes 🟡 MEDIUM and higher findings after the report (PR variant is report-only); exits with a one-line note if the diff has no Ruby/Rails files
 - Same priority emoji coding and report style as `local-code-review`; checklist items are prompts to look, not rules to enforce
 - Checklist content is our own summary of thoughtbot's Ruby Science/Testing Rails and Rails AntiPatterns, not copied text
 - Large reviews (>15 files or >800 changed lines, or on request) are split across parallel subagents, one per checklist section, then merged by the main agent; falls back to single-pass when subagents are unavailable or fail
@@ -181,7 +181,7 @@ Detailed guidance with numbered steps
 - Compliance is opt-in via the invocation arguments or a `Compliance:` line in the project's AGENTS.md/CLAUDE.md; findings are tagged with a control area, never a compliance verdict
 - Large reviews (>15 files or >800 changed lines, or on request) are split across parallel subagents, one per applicable checklist section, then merged by the main agent; falls back to single-pass when subagents are unavailable or fail
 - Subagent launch wording is per-platform (Claude Code `Agent`, Cursor subagents, Copilot `runSubagent`, opencode Task tool with `general`); Copilot prompt files must not add `tools:` frontmatter for this, since it replaces the default tool list
-- Report-only and source-only: verification is by reading code, never running it or probing deployed systems; never echoes secret values (masks them); a committed secret means rotate, then remove; scanners are only suggested (`brakeman`, `bundle-audit`, `gitleaks`, `trivy`, `checkov`, `atmos validate stacks`, `actionlint`), never run
+- Local variant auto-fixes 🟡 MEDIUM and higher Findings after the report (never Needs Validation or Hardening Notes); PR variant is report-only. Both are source-only: verification is by reading code, never running it or probing deployed systems; never echoes secret values (masks them); a committed secret means rotate, then remove; scanners are only suggested (`brakeman`, `bundle-audit`, `gitleaks`, `trivy`, `checkov`, `atmos validate stacks`, `actionlint`), never run
 - Report adds Boundary, Regression test, and "Also affects" fields per finding, plus Needs Validation and Hardening Notes sections
 
 **Commit Message Pattern (`commit-message.prompt.md`):**
