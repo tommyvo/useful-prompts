@@ -1,7 +1,6 @@
 ---
 name: security-review-checklist
 description: Review uncommitted changes against a security checklist (secrets, application, auth, client-side, data isolation, messaging, resource exhaustion, AI/LLM, supply chain, AWS/Terraform infrastructure, CI/CD, and optional SOC 2/GDPR), verify each finding against the source, and provide a prioritized report, then fix findings rated medium or higher.
-disable-model-invocation: true
 ---
 
 # Security Review Checklist

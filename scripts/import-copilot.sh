@@ -104,7 +104,7 @@ import_prompt() {
 
     write_skill_md "$CURSOR_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
     write_skill_md "$CLAUDE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
-    write_skill_md "$OPENCODE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
+    write_skill_md "$OPENCODE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody" visible
 
     echo "  ✓ $name (prompt file)"
 }

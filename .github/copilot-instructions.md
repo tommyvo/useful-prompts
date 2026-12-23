@@ -95,16 +95,17 @@ Same shape as Cursor skills, invoked as `/name` in Claude Code. Body content is 
 **Naming:** the local code review skill is named `local-code-review` across all platforms (not `code-review`) because Claude Code has its own built-in `/code-review` command this would otherwise collide with.
 
 ### Opencode Skills (`opencode/skills/<name>/SKILL.md`)
-Same shape as Cursor and Claude Code skills. Opencode skills are not slash commands: the user mentions `@name` in a prompt or picks one from `/skills`.
+Same shape as Cursor and Claude Code skills, minus `disable-model-invocation`. Opencode skills are not slash commands: the user mentions `@name` in a prompt or picks one from `/skills`.
 
 **Frontmatter:**
 ```yaml
 ---
 name: skill-name
 description: What it does and when to use it
-disable-model-invocation: true
 ---
 ```
+
+In Opencode, `disable-model-invocation: true` hides a skill from the model's skill list, so the skills wouldn't show as available in a session. It was never a safety control anyway (the `skill` tool can still load a hidden skill by ID), so skills that post or create things ask for approval in their own steps.
 
 Opencode skills get no `$ARGUMENTS` substitution. Word the step that needs a PR number or file path to read it from the user's message.
 
@@ -120,7 +121,7 @@ Opencode skills get no `$ARGUMENTS` substitution. Word the step that needs a PR 
 (the local code review skill is named `local-code-review` in all four locations, not `code-review`)
 
 **The conversion between platforms:**
-1. Copilot `agent: agent` → Cursor/Claude Code `name` + `description` + `disable-model-invocation: true` → Opencode: the same three keys
+1. Copilot `agent: agent` → Cursor/Claude Code `name` + `description` + `disable-model-invocation: true` → Opencode: `name` + `description` only
 2. Body content is a mirror across all four — same steps, same examples, same output format
 3. Deviate from an identical body ONLY when a tool genuinely can't do what another can (e.g. Copilot in VS Code must avoid `gh pr diff`, which crashes VS Code, and use `git diff` instead) — that's the exception, document why inline, don't silently diverge
 4. In the Opencode version, refer to other skills as `@name` and don't use `$ARGUMENTS` placeholders
@@ -207,7 +208,7 @@ Detailed guidance with numbered steps
 - Per thread: fix in-scope issues directly, or write a reply for out-of-scope/disagreed concerns. Invoking the skill is the approval to post: replies are posted and **every** thread is resolved without asking (the skill asks first only if the model loaded it unprompted)
 - A "Definition of done" section and a persistent todo list keep the agent from stopping after the `local-code-review` report
 - Run tests/lint before resolving anything, then run `local-code-review` on the changes if (and only if) code was changed
-- `local-code-review` has `disable-model-invocation: true` (and Copilot prompt files can't be invoked as tools), so the agent can't call it directly: Step 5 tells it to read the installed `local-code-review` file by its per-platform path and follow it, with a fallback inline review
+- `local-code-review` has `disable-model-invocation: true` on Cursor and Claude Code (and Copilot prompt files can't be invoked as tools), so the agent can't call it directly: Step 5 tells it to read the installed `local-code-review` file by its per-platform path and follow it, with a fallback inline review
 - Post replies via the REST replies endpoint and resolve threads via a GraphQL `resolveReviewThread` mutation
 - Re-query (paginated) at the end to confirm no unresolved threads remain
 
@@ -253,7 +254,7 @@ Detailed guidance with numbered steps
    - Copilot: `Github Copilot/Prompt Files/name.prompt.md` with `agent: agent`
    - Cursor: `Cursor/Skills/name/SKILL.md` with `name` + `description` + `disable-model-invocation: true`
    - Claude Code: `Claude Code/Skills/name/SKILL.md`, same frontmatter shape as Cursor
-   - Opencode: `opencode/skills/name/SKILL.md`, same frontmatter shape as Cursor
+   - Opencode: `opencode/skills/name/SKILL.md` with `name` + `description` only (no `disable-model-invocation`)
 8. **Update docs** - **CRITICAL:** Add the new prompt to the root `README.md` tables (all four platform columns) and this file's pattern list. Users rely on these docs to find available prompts.
 
 ## Important Notes

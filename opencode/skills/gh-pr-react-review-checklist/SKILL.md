@@ -1,7 +1,6 @@
 ---
 name: gh-pr-react-review-checklist
 description: Check a GitHub Pull Request's JavaScript/TypeScript, React, and Next.js changes against a language, React, Next.js, and testing checklist using the gh CLI and provide a prioritized report.
-disable-model-invocation: true
 ---
 
 # GitHub PR React Review Checklist

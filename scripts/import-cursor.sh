@@ -187,7 +187,7 @@ import_skill() {
 
     write_skill_md "$CLAUDE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
     write_flat_prompt "$COPILOT_PROMPTS_DIR/$name.prompt.md" "$description" "$tmpbody"
-    write_skill_md "$OPENCODE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody"
+    write_skill_md "$OPENCODE_SKILLS_DIR/$name" "$name" "$description" "$tmpbody" visible
 
     echo "  ✓ $name"
 }

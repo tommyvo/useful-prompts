@@ -1,7 +1,6 @@
 ---
 name: react-review-checklist
 description: Review uncommitted JavaScript/TypeScript, React, and Next.js changes against a language, React, Next.js, and testing checklist and provide a prioritized report, then fix findings rated medium or higher.
-disable-model-invocation: true
 ---
 
 # React Review Checklist

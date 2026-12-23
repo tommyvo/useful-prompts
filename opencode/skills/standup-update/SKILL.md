@@ -1,7 +1,6 @@
 ---
 name: standup-update
 description: Generate a formatted Slack standup update by summarizing entries from the last working day and today in a work log markdown file.
-disable-model-invocation: true
 ---
 
 # Standup Update Generator

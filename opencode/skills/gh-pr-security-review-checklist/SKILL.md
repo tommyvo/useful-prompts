@@ -1,7 +1,6 @@
 ---
 name: gh-pr-security-review-checklist
 description: Check a GitHub Pull Request against a security checklist (secrets, application, auth, client-side, data isolation, messaging, resource exhaustion, AI/LLM, supply chain, AWS/Terraform infrastructure, CI/CD, and optional SOC 2/GDPR) using the gh CLI, verify each finding against the source, and provide a prioritized report.
-disable-model-invocation: true
 ---
 
 # GitHub PR Security Review Checklist

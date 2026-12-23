@@ -1,7 +1,6 @@
 ---
 name: gh-pr-rails-review-checklist
 description: Check a GitHub Pull Request's Ruby/Rails changes against a Ruby and Rails smell, antipattern, and testing checklist using the gh CLI and provide a prioritized report.
-disable-model-invocation: true
 ---
 
 # GitHub PR Rails Review Checklist

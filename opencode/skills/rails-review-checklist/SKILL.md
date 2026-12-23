@@ -1,7 +1,6 @@
 ---
 name: rails-review-checklist
 description: Review uncommitted Ruby/Rails changes against a Ruby and Rails smell, antipattern, and testing checklist and provide a prioritized report, then fix findings rated medium or higher.
-disable-model-invocation: true
 ---
 
 # Rails Review Checklist

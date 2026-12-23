@@ -1,7 +1,6 @@
 ---
 name: generate-gitignore
 description: Generate a comprehensive .gitignore file at the project root covering common environments, frameworks, and operating systems.
-disable-model-invocation: true
 ---
 
 # Generate .gitignore File

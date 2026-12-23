@@ -6,7 +6,6 @@ description: >-
   resolve every thread, posting without asking for approval. Use when the user
   asks to address, fix, or resolve PR/review comments, or invokes
   @address-pr-comments.
-disable-model-invocation: true
 ---
 
 # Address PR Comments
@@ -103,7 +102,7 @@ any failures before proceeding.
 
 **This step is required whenever Step 3 changed any file.** Skip it only if Step 3 changed no files (every thread got a comment-only reply). Do not start Step 6 until this step is done. Checking your own diff from memory doesn't count: open the review instructions with your file-reading tool, even if you think you know what they say.
 
-`local-code-review` is meant to be started only by the user (with `@local-code-review`), so it won't show up in your list of available skills. Don't try to load it as a skill. Instead, read its instructions from `~/.config/opencode/skills/local-code-review/SKILL.md` and follow them yourself, from its mandatory `git diff HEAD` first step through applying the appropriate fixes. If that file doesn't exist, review `git diff HEAD` yourself for correctness, security, clarity, reuse, and consistency, using its priority emojis (🟣 SHOULD FIX, 🔴 HIGH, 🟡 MEDIUM, 🟢 LOW).
+Read `local-code-review`'s instructions from `~/.config/opencode/skills/local-code-review/SKILL.md` and follow them yourself, from its mandatory `git diff HEAD` first step through applying the appropriate fixes. If that file doesn't exist, review `git diff HEAD` yourself for correctness, security, clarity, reuse, and consistency, using its priority emojis (🟣 SHOULD FIX, 🔴 HIGH, 🟡 MEDIUM, 🟢 LOW).
 
 Output the review report in chat, fix any valid findings, and re-run the affected tests/lint from Step 4 before moving on.
 

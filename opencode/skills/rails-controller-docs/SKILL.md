@@ -1,7 +1,6 @@
 ---
 name: rails-controller-docs
 description: Generate comprehensive markdown documentation for a Rails controller, including actions, routes, request/response formats, and business logic.
-disable-model-invocation: true
 ---
 
 # Rails Controller Documentation Generator

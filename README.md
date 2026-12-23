@@ -299,7 +299,7 @@ Once installed, [skills](https://opencode.ai/docs/skills/) are not slash command
 @rails-controller-docs app/controllers/users_controller.rb
 ```
 
-Every skill sets `disable-model-invocation: true`, which keeps it out of the skill list Opencode shows the model. It is not a block: the model can still load a skill whose name it knows.
+Unlike the Cursor and Claude Code copies, the Opencode skills don't set `disable-model-invocation: true`. In Opencode that flag hides a skill from the model's skill list, so the skills wouldn't show as available in a session. The model can load them on its own; skills that post or create things ask for approval first (`address-pr-comments` asks only when the model loaded it without your request).
 
 > [!NOTE]
 > Opencode also reads `~/.claude/skills/`. If you have run `install-claude.sh`, the Claude Code copies show up in Opencode too. For skills with the same name, the copy in `~/.config/opencode/skills/` takes precedence.

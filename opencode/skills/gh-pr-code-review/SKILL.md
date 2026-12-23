@@ -1,7 +1,6 @@
 ---
 name: gh-pr-code-review
 description: Review a GitHub Pull Request using the gh CLI and provide a comprehensive report with prioritized suggestions.
-disable-model-invocation: true
 ---
 
 # Review GitHub Pull Request

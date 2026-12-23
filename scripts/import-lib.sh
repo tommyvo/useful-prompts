@@ -87,15 +87,18 @@ strip_frontmatter() {
     ' "$1"
 }
 
-# Write a Cursor/Claude Code/Opencode style SKILL.md (folder + frontmatter: name/description/disable-model-invocation).
+# Write a Cursor/Claude Code/Opencode style SKILL.md (folder + frontmatter: name/description,
+# plus disable-model-invocation unless the 5th arg is "visible", as it is for Opencode).
 write_skill_md() {
-    local target_dir="$1" name="$2" description="$3" body_file="$4"
+    local target_dir="$1" name="$2" description="$3" body_file="$4" visibility="${5:-hidden}"
     mkdir -p "$target_dir"
     {
         echo "---"
         echo "name: $name"
         printf 'description: %s\n' "$(yaml_scalar "$description")"
-        echo "disable-model-invocation: true"
+        if [ "$visibility" != "visible" ]; then
+            echo "disable-model-invocation: true"
+        fi
         echo "---"
         echo ""
         cat "$body_file"
